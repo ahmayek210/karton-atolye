@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b9824f">
+<title>Karton Atölye</title>
+<style>
+:root{
+  --ink:#2f241a;
+  --muted:#725941;
+  --cardboard:#c9965f;
+  --cardboard-light:#dfb77f;
+  --cardboard-dark:#a96f3e;
+  --paper:#fff8e9;
+  --paper-2:#f4e4c6;
+  --tape:#ead8a5;
+  --line:rgba(70,43,20,.22);
+  --blue:#4d8fdc;
+  --green:#4f9872;
+  --orange:#cf7a3a;
+  --purple:#7657a8;
+  --red:#b9534b;
+  --accent:#7f9460;
+  --accent-dark:#5b6d43;
+  --accent-soft:#edf2e2;
+  --shadow:0 18px 44px rgba(57,35,17,.19);
+  --soft-shadow:0 7px 17px rgba(57,35,17,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:#b37b49}
+body{min-height:100%;margin:0;overflow-x:hidden;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:
+  radial-gradient(circle at 14% 6%,rgba(255,255,255,.30),transparent 28%),
+  repeating-linear-gradient(8deg,rgba(255,255,255,.025) 0 2px,transparent 2px 12px),
+  linear-gradient(145deg,#ddb783,#ad7444)}
+body.locked{overflow:hidden}
+button,input,textarea{font:inherit}button{touch-action:manipulation}[hidden]{display:none!important}
+svg{display:block}
+
+/* Opening box */
+.box-intro {
+  --pull: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  background: #bd8d55;
+  transition: opacity .4s ease, visibility .4s ease;
+}
+.box-intro.finished {opacity:0;visibility:hidden;pointer-events:none}
+.box-half {
+  position:absolute;left:0;width:100%;height:50.4%;overflow:hidden;
+  background:
+    repeating-linear-gradient(8deg, rgba(255,255,255,.035) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(92deg, rgba(79,45,18,.035) 0 1px, transparent 1px 9px),
+    linear-gradient(145deg, #d0a56d, #bd8b50);
+  transition: transform .86s cubic-bezier(.2,.75,.18,1);
+}
+.box-half::after {content:"";position:absolute;inset:0;box-shadow:inset 0 0 85px rgba(65,35,12,.18);pointer-events:none}
+.box-top {top:0;border-bottom:4px solid rgba(80,47,21,.25);transform-origin:bottom}
+.box-bottom {bottom:0;border-top:4px solid rgba(255,255,255,.12);transform-origin:top}
+.box-intro.opening .box-top {transform:translateY(-112%) perspective(900px) rotateX(-12deg)}
+.box-intro.opening .box-bottom {transform:translateY(112%) perspective(900px) rotateX(12deg)}
+.box-stamp {position:absolute;left:50%;top:48%;width:min(76vw,390px);transform:translate(-50%,-50%) rotate(-2deg);color:rgba(82,44,19,.72);text-align:center}
+.box-stamp strong {display:block;font-size:clamp(1.75rem,8vw,3.1rem);line-height:1;letter-spacing:-.04em}
+.box-stamp span {display:block;margin-top:9px;font-size:.82rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.box-symbols {position:absolute;inset:0;pointer-events:none;opacity:.25;font-family:monospace;font-weight:900}
+.box-symbols span {position:absolute;transform:rotate(var(--r));font-size:var(--s)}
+.pull-zone {position:absolute;left:50%;top:50%;width:min(88vw,500px);height:66px;transform:translate(-50%,-50%);touch-action:none;user-select:none;cursor:grab}
+.pull-zone.dragging {cursor:grabbing}
+.tape-strip {position:absolute;left:0;right:0;top:11px;height:44px;clip-path:inset(0 0 0 calc(var(--pull) * 1%));border-top:1px solid rgba(255,255,255,.42);border-bottom:1px solid rgba(80,58,18,.18);background:repeating-linear-gradient(96deg, rgba(255,255,255,.14) 0 3px, transparent 3px 12px), linear-gradient(90deg,#e5d7a7,#f2e7bd);box-shadow:0 6px 13px rgba(61,37,14,.22);transition:clip-path .08s linear}
+.tape-handle {position:absolute;left:calc(var(--pull) * 1%);top:3px;width:82px;height:60px;transform:translateX(-6px) rotate(calc((var(--pull) - 40) * .04deg));display:grid;place-items:center;border:1px solid rgba(106,80,30,.22);border-radius:10px 5px 5px 10px;color:#604d24;background:repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 3px, transparent 3px 11px), #efe2b5;box-shadow:0 9px 18px rgba(69,42,15,.25);font-size:.72rem;font-weight:950;letter-spacing:.08em;transition:left .08s linear, transform .08s linear}
+.box-intro.opening .pull-zone {animation:tapeFly .6s ease forwards}
+@keyframes tapeFly {to{opacity:0;transform:translate(80%,-145%) rotate(19deg)}}
+.pull-copy {position:absolute;left:50%;bottom:max(38px, calc(22px + env(safe-area-inset-bottom)));width:min(88vw,480px);transform:translateX(-50%);color:#4f351e;text-align:center}
+.pull-copy strong {display:block;font-size:clamp(1rem,4.5vw,1.25rem)}
+.pull-copy span {display:block;margin-top:5px;font-size:.8rem;opacity:.78}
+.pull-meter {width:170px;height:5px;margin:12px auto 0;overflow:hidden;border-radius:99px;background:rgba(73,42,17,.18)}
+.pull-meter-fill {width:calc(var(--pull) * 1%);height:100%;border-radius:inherit;background:#6d4827}
+.intro-skip{margin-top:13px;padding:7px 11px;border:1px dashed rgba(79,48,22,.28);border-radius:7px;color:#5b4028;background:rgba(255,248,233,.44);font-size:.7rem;font-weight:850;cursor:pointer}
+.intro-skip:focus-visible{outline:3px solid rgba(91,109,67,.28);outline-offset:2px}
+
+/* App */
+.app{width:min(100%,680px);min-height:100vh;margin:auto;padding:max(16px,env(safe-area-inset-top)) 14px max(30px,env(safe-area-inset-bottom));opacity:0;transform:scale(.97) translateY(8px);transition:opacity .45s ease .10s,transform .55s cubic-bezier(.2,.8,.2,1) .06s}
+.app.visible{opacity:1;transform:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{display:grid;place-items:center;width:44px;height:44px;flex:0 0 auto;border:2px solid var(--line);border-radius:11px;color:#644322;background:var(--tape);box-shadow:var(--soft-shadow);transform:rotate(-2deg)}
+.brand h1{margin:0;font-size:1.17rem;letter-spacing:-.03em}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:.71rem}
+.status{max-width:48%;padding:7px 9px;border:1px dashed rgba(73,45,22,.30);border-radius:7px;color:#624a35;background:rgba(255,248,233,.60);font-size:.66rem;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.page{display:none}.page.active{display:block;animation:pageIn .25s ease both}@keyframes pageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+/* Common cardboard panel */
+.panel{position:relative;padding:20px 17px 18px;border:2px solid var(--line);border-radius:13px 17px 12px 16px;background:
+  repeating-linear-gradient(8deg,rgba(255,255,255,.035) 0 2px,transparent 2px 11px),
+  linear-gradient(145deg,var(--cardboard-light),var(--cardboard));box-shadow:var(--shadow)}
+.panel:before{content:"";position:absolute;left:50%;top:-11px;width:88px;height:22px;transform:translateX(-50%) rotate(-1.4deg);border:1px solid rgba(99,72,25,.12);background:rgba(239,224,178,.9);box-shadow:0 4px 8px rgba(61,37,14,.10)}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
+.panel-kicker{display:inline-flex;align-items:center;min-height:23px;margin-bottom:6px;padding:0 8px;border:1px solid rgba(91,58,29,.20);border-radius:5px;color:#63411f;background:rgba(255,239,207,.58);font-size:.64rem;font-weight:950;letter-spacing:.07em;text-transform:uppercase}
+.panel h2{margin:0;font-size:clamp(1.23rem,5.8vw,1.62rem);line-height:1.12;letter-spacing:-.035em}
+.panel-desc{margin:6px 0 0;color:#674e36;font-size:.79rem;line-height:1.42}
+.counter{display:grid;place-items:center;min-width:50px;min-height:38px;padding:5px 8px;border:2px solid rgba(93,58,28,.18);border-radius:7px;color:#68451f;background:rgba(255,246,228,.58);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;font-weight:950;transform:rotate(2deg)}
+
+/* Home */
+.home-panel{padding-top:24px}
+.home-title{margin:0;font-size:clamp(1.7rem,7vw,2.2rem);line-height:1.02;letter-spacing:-.052em}
+.home-sub{margin:7px 0 0;color:#674d35;font-size:.82rem;line-height:1.4}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.menu-card{position:relative;min-height:132px;padding:14px;border:1.5px solid rgba(78,48,22,.20);border-radius:11px 14px 10px 13px;color:var(--ink);background:rgba(255,248,233,.90);box-shadow:0 5px 0 rgba(92,58,29,.10),var(--soft-shadow);text-align:left;cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.menu-card:hover{border-color:color-mix(in srgb,var(--accent) 55%,rgba(78,48,22,.2));transform:translateY(-2px)}
+.menu-card:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(92,58,29,.10)}
+.menu-card.wide{grid-column:1/-1;min-height:104px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}
+.menu-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:12px;border:1px solid color-mix(in srgb,var(--accent) 64%,#68411f);border-radius:12px;color:#fff;background:
+  repeating-linear-gradient(-12deg,rgba(255,255,255,.08) 0 2px,transparent 2px 8px),
+  var(--accent);box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 75%,#56361d);transform:rotate(-1.5deg)}
+.menu-card.wide .menu-icon{margin:0}
+.menu-card.wide .menu-copy{min-width:0}
+.menu-card strong{display:block;font-size:.91rem;line-height:1.2}
+.menu-card small{display:block;margin-top:5px;color:#725a43;font-size:.69rem;line-height:1.34}
+.menu-number{position:absolute;right:11px;top:10px;color:color-mix(in srgb,var(--accent) 65%,#6c4b2e);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.62rem;font-weight:900}
+.menu-card.wide .menu-number{position:static;justify-self:end;padding:5px 7px;border:1px dashed color-mix(in srgb,var(--accent) 40%,rgba(78,48,22,.2));border-radius:6px;background:color-mix(in srgb,var(--accent) 10%,#fff8e9)}
+.home-note{display:flex;align-items:center;gap:8px;margin-top:13px;padding:9px 10px;border:1px dashed rgba(78,48,22,.22);border-radius:8px;color:#6b5038;background:rgba(255,248,233,.46);font-size:.7rem;line-height:1.35}
+
+/* Section header */
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{display:grid;place-items:center;width:42px;height:42px;flex:0 0 auto;border:1.5px solid var(--line);border-radius:9px;color:#5e432b;background:var(--tape);box-shadow:0 4px 0 rgba(92,58,29,.10);cursor:pointer}
+.back:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(92,58,29,.10)}
+.section-head h2{margin:0;font-size:1.24rem;letter-spacing:-.025em}.section-head p{margin:3px 0 0;color:var(--muted);font-size:.72rem}
+
+/* Forms */
+.form{display:grid;gap:13px}.group{display:grid;gap:6px}.label{color:#5d432d;font-size:.73rem;font-weight:900}
+.field{width:100%;min-height:48px;padding:11px 12px;border:1.5px solid rgba(79,48,22,.22);border-radius:8px;outline:0;color:var(--ink);background:rgba(255,251,243,.96);font-size:16px;box-shadow:0 4px 0 rgba(94,59,29,.07);transition:border-color .15s ease,box-shadow .15s ease}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(127,148,96,.14)}textarea.field{min-height:92px;resize:vertical;line-height:1.4}
+.helper{margin:0;color:#765d45;font-size:.68rem;line-height:1.36}
+.colors,.palette{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.color{position:relative;width:39px;height:39px;padding:0;border:3px solid rgba(255,255,255,.80);border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px rgba(79,48,22,.24),0 4px 8px rgba(79,48,22,.13);cursor:pointer}
+.color.selected:after{content:"";position:absolute;inset:8px;border:3px solid rgba(47,37,27,.68);border-radius:50%}
+.color-input{width:46px;height:39px;padding:2px;border:1px solid rgba(79,48,22,.22);border-radius:8px;background:#fff}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.choice{min-height:62px;padding:11px;border:1.5px solid rgba(79,48,22,.21);border-radius:9px;color:var(--ink);background:rgba(255,249,237,.90);box-shadow:0 4px 0 rgba(94,59,29,.07);font-weight:850;text-align:left;cursor:pointer}
+.choice span{display:block;margin-top:4px;color:#725a43;font-size:.66rem;font-weight:600;line-height:1.3}.choice.selected{color:#43552f;border-color:var(--accent);background:var(--accent-soft)}
+.row{display:flex;gap:9px}.row>*{flex:1}
+.primary,.secondary,.danger{min-height:47px;padding:10px 14px;border:0;border-radius:8px;font-weight:900;cursor:pointer}
+.primary{color:#fff;background:linear-gradient(145deg,#8fa56d,#6d834e);box-shadow:0 5px 0 var(--accent-dark)}.secondary{color:#604a35;background:#ead7b5;box-shadow:0 4px 0 #c4a574}.danger{color:#7e2c28;background:#f1d0c9;box-shadow:0 4px 0 #d2a39b}.primary:active,.secondary:active,.danger:active{transform:translateY(2px)}
+.primary:disabled{opacity:.55;cursor:not-allowed}
+.summary-strip{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;padding-top:13px;border-top:1px dashed rgba(79,48,22,.25)}
+.summary-chip{padding:6px 8px;border:1px solid rgba(79,48,22,.16);border-radius:7px;color:#654a32;background:rgba(255,248,234,.60);font-size:.67rem;font-weight:800}
+.role-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.role-card{position:relative;display:grid;gap:8px;min-height:118px;padding:13px;border:1.5px solid rgba(79,48,22,.20);border-radius:12px;background:rgba(255,249,238,.92);text-align:left;cursor:pointer;box-shadow:0 4px 0 rgba(94,59,29,.07)}
+.role-card strong{font-size:.86rem}.role-card p{margin:0;color:#6f5540;font-size:.68rem;line-height:1.35}
+.role-card.selected{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px rgba(127,148,96,.12)}
+.role-chip{display:inline-flex;align-items:center;width:fit-content;padding:4px 8px;border-radius:999px;background:#ead7b5;color:#63411f;font-size:.66rem;font-weight:950;letter-spacing:.05em}
+.role-flow{display:flex;gap:5px;align-items:center;margin-top:auto}.role-flow span{display:block;width:12px;height:3px;border-radius:999px;background:#9b7a55}.role-flow span:nth-child(2){width:20px;background:#7f9460}.role-flow span:nth-child(3){width:28px;background:#5b6d43}.role-flow.receive{justify-content:flex-end}.role-flow.receive span:nth-child(1){width:28px;background:#5b6d43}.role-flow.receive span:nth-child(2){width:20px;background:#7f9460}.role-flow.receive span:nth-child(3){width:12px;background:#9b7a55}
+
+/* Lists */
+.list{display:grid;gap:9px;margin-top:14px}.empty{padding:17px 12px;border:1px dashed rgba(79,48,22,.25);border-radius:8px;color:#73583e;background:rgba(255,248,234,.46);font-size:.76rem;text-align:center}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px;border:1px solid rgba(79,48,22,.17);border-radius:9px;background:rgba(255,249,238,.89)}
+.item strong{display:block;font-size:.79rem;overflow-wrap:anywhere}.item p{margin:4px 0 0;color:#70563e;font-size:.69rem;line-height:1.35;overflow-wrap:anywhere}
+.actions{display:flex;gap:6px}.tiny{min-height:34px;padding:7px 9px;border:0;border-radius:7px;color:#59432f;background:#ead7b5;font-size:.66rem;font-weight:900;cursor:pointer}.tiny.delete{color:#812d2a;background:#f1d0c9}
+
+/* Costume drawing desk */
+.drawing-desk{position:relative;margin-bottom:14px;padding:14px;border:2px solid rgba(72,43,20,.25);border-radius:12px;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px),
+  linear-gradient(145deg,#b67a45,#9b6034);box-shadow:inset 0 0 0 5px rgba(255,255,255,.035),var(--soft-shadow)}
+.drawing-desk:before{content:"ÇİZİM MASASI";position:absolute;right:10px;top:8px;color:rgba(69,36,15,.44);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.57rem;font-weight:950;letter-spacing:.11em;transform:rotate(2deg)}
+.drawing-layout{display:grid;grid-template-columns:minmax(0,1fr) 142px;gap:13px;align-items:start;margin-top:10px}
+.paper-frame{position:relative;padding:17px 13px 13px;border:1px solid rgba(72,48,29,.25);border-radius:5px 8px 6px 7px;background:#f5ead4;box-shadow:0 8px 16px rgba(55,31,13,.18);transform:rotate(-.35deg)}
+.paper-frame:before,.paper-frame:after{content:"";position:absolute;top:-8px;width:64px;height:17px;background:rgba(235,217,164,.87);border:1px solid rgba(98,73,29,.12)}
+.paper-frame:before{left:13px;transform:rotate(-4deg)}.paper-frame:after{right:12px;transform:rotate(4deg)}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);width:100%;max-width:390px;margin:auto;aspect-ratio:1;border:2px solid rgba(55,39,24,.45);background:
+  linear-gradient(45deg,#ece7dc 25%,transparent 25%) 0 0/24px 24px,
+  linear-gradient(-45deg,#ece7dc 25%,transparent 25%) 0 0/24px 24px,
+  linear-gradient(45deg,transparent 75%,#ece7dc 75%) 0 0/24px 24px,
+  linear-gradient(-45deg,transparent 75%,#ece7dc 75%) 0 0/24px 24px,#fff;touch-action:none;user-select:none}
+.pixel{border-right:1px solid rgba(56,44,31,.14);border-bottom:1px solid rgba(56,44,31,.14);background:transparent}
+.toolbox{display:grid;gap:10px}.tool-section{padding:10px;border:1px solid rgba(69,40,17,.20);border-radius:9px;background:rgba(255,246,225,.78);box-shadow:0 4px 0 rgba(67,39,17,.10)}
+.tool-title{margin:0 0 8px;color:#694a31;font-size:.64rem;font-weight:950;letter-spacing:.06em;text-transform:uppercase}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tool{display:grid;place-items:center;min-height:41px;padding:7px;border:1px solid rgba(79,48,22,.20);border-radius:7px;color:#58422f;background:#fff8e9;cursor:pointer}
+.tool.active{color:#43552f;border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(127,148,96,.14)}
+.tool:disabled{opacity:.45;cursor:not-allowed}.tool-label{display:block;margin-top:3px;font-size:.57rem;font-weight:900}
+.swatch{width:31px;height:31px;padding:0;border:2px solid #fff;border-radius:7px;background:var(--c);box-shadow:0 0 0 1px rgba(79,48,22,.25);cursor:pointer}.swatch.selected{box-shadow:0 0 0 3px var(--accent)}
+.preview-card{display:grid;grid-template-columns:62px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border:1px dashed rgba(79,48,22,.25);border-radius:8px;background:rgba(255,249,238,.68)}
+.preview{display:grid;grid-template-columns:repeat(10,1fr);width:62px;height:62px;border:1px solid rgba(79,48,22,.24);background:#fff}.preview div{min-width:0;min-height:0}.preview-card strong{display:block;font-size:.72rem}.preview-card span{display:block;margin-top:3px;color:#755a42;font-size:.62rem;line-height:1.3}
+.position-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.position{display:grid;place-items:center;gap:4px;min-height:53px;padding:7px;border:1px solid rgba(79,48,22,.20);border-radius:8px;color:#604833;background:rgba(255,249,238,.88);font-size:.63rem;font-weight:900;cursor:pointer}.position.selected{color:#43552f;border-color:var(--accent);background:var(--accent-soft)}
+.position-rail{position:relative;width:30px;height:8px;border:1px solid rgba(68,43,23,.22);border-radius:99px;background:#ead7b5}.position-dot{position:absolute;top:50%;left:var(--x);width:7px;height:7px;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}
+.costume-info{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:center}
+
+/* Personality */
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.preset{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-areas:'icon title' 'icon desc';gap:3px 12px;align-items:center;min-height:96px;padding:13px 14px;border:1.5px solid rgba(79,48,22,.21);border-radius:11px;color:var(--ink);background:rgba(255,249,238,.92);text-align:left;cursor:pointer;box-shadow:0 4px 0 rgba(94,59,29,.07)}.preset.selected{border-color:#8b6b5a;background:#f4ece4;box-shadow:0 0 0 3px rgba(139,107,90,.10),0 4px 0 rgba(94,59,29,.07)}
+.preset-icon{grid-area:icon;display:grid;place-items:center;width:38px;height:38px;margin:0;border-radius:10px;color:rgba(255,255,255,.97);background:color-mix(in srgb,var(--pi) 88%, white);box-shadow:0 4px 0 color-mix(in srgb,var(--pi) 70%,#6a472a)}.preset-icon svg{stroke:currentColor}.preset strong{grid-area:title;display:block;align-self:end;font-size:.92rem;line-height:1.15}.preset span{grid-area:desc;display:block;margin:0;color:#715a44;font-size:.71rem;line-height:1.34}
+
+/* Connection */
+.info{padding:12px;border:1px dashed rgba(47,100,157,.30);border-radius:8px;color:#3c5873;background:rgba(229,242,255,.76);font-size:.74rem;line-height:1.38}.info.ok{color:#315d48;border-color:rgba(55,128,90,.30);background:rgba(230,247,238,.82)}.info.bad{color:#7b302d;border-color:rgba(169,70,64,.30);background:rgba(249,225,221,.82)}
+.preview-tip{margin-top:9px;padding:10px 11px;border:1px dashed rgba(79,48,22,.22);border-radius:8px;color:#6a5138;background:rgba(255,247,229,.62);font-size:.71rem;line-height:1.4}
+.chat-launch{width:100%;margin-top:12px}.chat-page-panel{display:flex;flex-direction:column;min-height:calc(100vh - 180px);padding:0;overflow:hidden}.chat-page-head{display:grid;gap:6px;padding:16px 16px 14px;border-bottom:1px dashed rgba(79,48,22,.22);background:rgba(255,248,233,.64)}
+.chat-badge{display:inline-flex;align-items:center;width:fit-content;padding:4px 8px;border-radius:999px;color:#62452c;background:#ead7b5;font-size:.64rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.chat-page-head p{margin:0;color:#6e543b;font-size:.73rem;line-height:1.42}
+.messages{display:grid;gap:10px;flex:1;min-height:0;overflow:auto;padding:14px 14px 18px;background:linear-gradient(180deg,rgba(255,251,244,.98),rgba(247,237,220,.95))}
+.message{display:grid;gap:4px;max-width:86%;animation:messageIn .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes messageIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.message.user{justify-self:end}.message.bot,.message.typing{justify-self:start}
+.bubble-label{font-size:.62rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#755a42}
+.bubble-body{padding:10px 12px;border:1px solid rgba(79,48,22,.18);border-radius:14px;font-size:.74rem;line-height:1.44;box-shadow:0 4px 0 rgba(88,57,29,.08),0 8px 16px rgba(59,37,18,.06)}
+.message.user .bubble-body{color:#4a3424;background:linear-gradient(145deg,#ecd9b8,#e2c395);border-top-right-radius:6px}
+.message.bot .bubble-body{color:#3d2e22;background:linear-gradient(145deg,#fff8ea,#f3dfb8);border-top-left-radius:6px}
+.message.typing .bubble-body{display:flex;align-items:center;gap:5px;width:74px;color:#6a5139;background:linear-gradient(145deg,#fff8ea,#f3dfb8);border-top-left-radius:6px}
+.typing-dot{width:8px;height:8px;border-radius:50%;background:#8c725a;animation:typingBounce 1s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:.14s}.typing-dot:nth-child(3){animation-delay:.28s}
+@keyframes typingBounce{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-4px);opacity:1}}
+.chat-composer{position:sticky;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(79,48,22,.18);background:linear-gradient(180deg,rgba(243,231,208,.96),rgba(234,215,181,.98));box-shadow:0 -8px 16px rgba(57,35,17,.08)}
+.chat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.chat-row .field{margin:0;min-height:50px}.chat-row .primary{min-width:92px;min-height:50px}
+
+/* Hidden service compartment */
+#secretTrigger{cursor:default;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.secret-panel{overflow:hidden;background:
+  repeating-linear-gradient(-9deg,rgba(255,255,255,.03) 0 2px,transparent 2px 12px),
+  linear-gradient(145deg,#d2aa73,#bc824d)}
+.secret-panel:after{content:"YETKİLİ SERVİS";position:absolute;right:-18px;top:24px;padding:5px 26px;border:2px solid rgba(82,44,19,.24);color:rgba(82,44,19,.42);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.61rem;font-weight:950;letter-spacing:.12em;transform:rotate(8deg);pointer-events:none}
+.secret-intro{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px;padding:12px;border:1px dashed rgba(79,48,22,.27);border-radius:9px;background:rgba(255,246,225,.56)}
+.secret-lock{display:grid;place-items:center;width:42px;height:42px;flex:0 0 auto;border:2px solid rgba(79,48,22,.22);border-radius:10px;color:#64472e;background:#ead7b5;transform:rotate(-2deg)}
+.secret-intro strong{display:block;font-size:.83rem}.secret-intro p{margin:4px 0 0;color:#6c5138;font-size:.7rem;line-height:1.38}
+.mode-status{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 11px;border:1px solid rgba(79,48,22,.17);border-radius:9px;background:rgba(255,249,238,.76)}
+.mode-status span{color:#6f543b;font-size:.69rem}.mode-status strong{font-size:.77rem}.normal-button{min-height:38px;padding:8px 10px;border:1px solid rgba(79,48,22,.18);border-radius:8px;color:#654933;background:#ead7b5;font-size:.68rem;font-weight:900;cursor:pointer}
+.secret-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 12px}.secret-tab{min-height:52px;padding:10px 12px;border:1.5px solid rgba(79,48,22,.18);border-radius:10px;color:#5f4630;background:rgba(255,249,238,.84);font-size:.72rem;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(94,59,29,.07)}.secret-tab.active{color:#43552f;border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px rgba(127,148,96,.12),0 4px 0 rgba(94,59,29,.07)}
+.secret-tools{display:grid;gap:11px}.secret-tool-card{position:relative;padding:14px;border:1.5px solid rgba(79,48,22,.20);border-radius:11px;background:rgba(255,249,238,.91);box-shadow:0 5px 0 rgba(94,59,29,.07)}.secret-tool-card[hidden]{display:none!important}
+.secret-tool-head{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:12px}.secret-tool-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;color:#fff;background:var(--tool-color,#7f9460);box-shadow:0 4px 0 color-mix(in srgb,var(--tool-color,#7f9460) 72%,#5b4028)}
+.secret-tool-head h3{margin:0;font-size:.95rem;letter-spacing:-.02em}.secret-tool-head p{margin:4px 0 0;color:#71563f;font-size:.68rem;line-height:1.35}
+.robot-screen-preview{position:relative;display:grid;place-items:center;width:min(100%,240px);aspect-ratio:1;margin:0 auto 12px;overflow:hidden;border:7px solid #eee4d4;border-radius:25px;background:#e9f1e1;box-shadow:0 10px 22px rgba(55,31,13,.18),inset 0 0 0 2px rgba(65,83,49,.12)}
+.robot-screen-preview:before{content:"";position:absolute;inset:9px;border:1px solid rgba(67,56,42,.12);border-radius:17px;pointer-events:none}
+.clock-face{text-align:center;color:#34402b}.clock-time{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(2rem,12vw,3.3rem);font-weight:950;letter-spacing:-.08em;line-height:.95}.clock-date{margin-top:10px;font-size:.72rem;font-weight:850}.clock-zone{margin-top:4px;color:#6c765b;font-size:.61rem}
+.clock-sync{min-height:19px;margin:8px 0 0;color:#715840;font-size:.67rem;text-align:center}
+.secret-actions{display:flex;flex-wrap:wrap;gap:8px}.secret-actions>*{flex:1;min-width:120px}
+.pomodoro-display{text-align:center}.pomodoro-label{display:inline-flex;padding:5px 9px;border-radius:999px;background:#ead7b5;color:#604833;font-size:.65rem;font-weight:950;letter-spacing:.06em;text-transform:uppercase}.pomodoro-time{margin-top:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(2.2rem,14vw,3.6rem);font-weight:950;letter-spacing:-.08em}.pomodoro-round{margin-top:5px;color:#6f5a43;font-size:.67rem}
+.pomodoro-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:11px 0}.compact-field{display:grid;gap:5px}.compact-field span{color:#654a34;font-size:.67rem;font-weight:900}.compact-field input{width:100%;min-height:42px;padding:9px 10px;border:1.5px solid rgba(79,48,22,.19);border-radius:8px;outline:0;background:#fffaf1;font-size:16px}.compact-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(127,148,96,.13)}
+.photo-workshop{display:grid;gap:11px}.file-pick{position:relative;display:grid;place-items:center;min-height:62px;padding:12px;border:1.5px dashed rgba(79,48,22,.28);border-radius:10px;color:#604833;background:rgba(255,247,230,.76);font-size:.74rem;font-weight:900;text-align:center;cursor:pointer}.file-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.file-pick small{display:block;margin-top:4px;color:#765b43;font-size:.63rem;font-weight:700}
+.crop-area{display:none;gap:10px}.crop-area.ready{display:grid;animation:pageIn .24s ease both}.crop-stage{position:relative;width:min(100%,390px);aspect-ratio:1;margin:auto;overflow:hidden;border:8px solid #f0e4ce;border-radius:8px;background:#30271f;box-shadow:0 10px 22px rgba(52,31,14,.18);touch-action:none;user-select:none}.crop-stage:before,.crop-stage:after{content:"";position:absolute;z-index:2;pointer-events:none}.crop-stage:before{inset:0;border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 0 0 1px rgba(39,25,16,.2)}.crop-stage:after{inset:0;background:linear-gradient(to right,transparent 33.33%,rgba(255,255,255,.22) 33.33%,rgba(255,255,255,.22) calc(33.33% + 1px),transparent calc(33.33% + 1px),transparent 66.66%,rgba(255,255,255,.22) 66.66%,rgba(255,255,255,.22) calc(66.66% + 1px),transparent calc(66.66% + 1px))}
+.crop-stage canvas{display:block;width:100%;height:100%;touch-action:none}.crop-hint{margin:0;color:#71563f;font-size:.67rem;line-height:1.38;text-align:center}.zoom-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px 10px;border:1px solid rgba(79,48,22,.16);border-radius:9px;background:rgba(255,249,238,.7)}.zoom-row span{font-size:.66rem;font-weight:900}.zoom-row input{width:100%;accent-color:#7f9460}
+.output-wrap{display:none;grid-template-columns:108px minmax(0,1fr);gap:11px;align-items:center;padding:10px;border:1px dashed rgba(79,48,22,.24);border-radius:9px;background:rgba(255,249,238,.72)}.output-wrap.ready{display:grid;animation:messageIn .25s ease both}.output-canvas{width:108px;height:108px;border:5px solid #eee2ce;border-radius:8px;background:#fff;image-rendering:auto}.output-wrap strong{display:block;font-size:.77rem}.output-wrap p{margin:5px 0 0;color:#70563e;font-size:.67rem;line-height:1.37}.send-state{min-height:18px;margin-top:7px;color:#6b513a;font-size:.67rem}
+.secret-divider{height:1px;margin:13px 0;background:repeating-linear-gradient(90deg,rgba(79,48,22,.28) 0 5px,transparent 5px 10px)}
+
+/* Dialog, notifications and no-JS fallback */
+body.modal-open{overflow:hidden}
+.confirm-overlay{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:18px;background:rgba(38,25,15,.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.confirm-overlay[hidden]{display:none!important}
+.confirm-card{width:min(100%,390px);padding:20px;border:2px solid rgba(79,48,22,.24);border-radius:14px;color:var(--ink);background:linear-gradient(145deg,#fff8e9,#ead7b5);box-shadow:0 24px 70px rgba(31,19,10,.38);animation:confirmIn .2s ease both}
+@keyframes confirmIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.confirm-kicker{display:inline-flex;padding:4px 8px;border:1px solid rgba(79,48,22,.17);border-radius:6px;color:#6b4a2e;background:rgba(255,255,255,.43);font-size:.62rem;font-weight:950;letter-spacing:.07em;text-transform:uppercase}
+.confirm-card h3{margin:10px 0 0;font-size:1.15rem;letter-spacing:-.025em}
+.confirm-card p{margin:7px 0 0;color:#6e543c;font-size:.76rem;line-height:1.45}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:max(18px,calc(10px + env(safe-area-inset-bottom)));z-index:600;width:max-content;max-width:min(88vw,430px);padding:11px 14px;border:1px solid rgba(79,48,22,.2);border-radius:10px;color:#fff;background:rgba(55,43,32,.94);box-shadow:0 12px 34px rgba(36,22,12,.28);font-size:.73rem;font-weight:800;line-height:1.35;text-align:center;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,14px) scale(.98);transition:opacity .18s ease,transform .18s ease,visibility .18s ease}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1)}
+.noscript-warning{position:relative;z-index:300;width:min(calc(100% - 24px),656px);margin:12px auto;padding:12px 14px;border:1px solid rgba(126,44,40,.25);border-radius:9px;color:#702f2c;background:#f5d8d1;font-size:.76rem;line-height:1.42}
+@media(max-width:700px){
+  .app{width:100%;padding:max(14px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
+  .topbar{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:12px}
+  .status{max-width:none;width:auto}
+  .panel{padding:18px 14px 16px}
+  .panel:before{width:74px;height:18px;top:-9px}
+  .panel-head{flex-direction:column;align-items:flex-start;gap:9px}
+  .counter{min-width:auto;align-self:flex-start}
+  .menu{grid-template-columns:1fr;gap:12px}
+  .menu-card,.menu-card.wide{min-height:auto;display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 14px;align-items:start;padding:16px 15px}
+  .menu-card .menu-icon,.menu-card.wide .menu-icon{grid-column:1;grid-row:1 / span 2;margin:0;width:56px;height:56px}
+  .menu-card.wide .menu-copy{display:contents}
+  .menu-card strong,.menu-card.wide strong{grid-column:2;grid-row:1;align-self:end;font-size:1rem;line-height:1.2;margin-top:2px}
+  .menu-card small,.menu-card.wide small{grid-column:2;grid-row:2;display:block;margin-top:2px;font-size:.81rem;line-height:1.38}
+  .menu-number,.menu-card.wide .menu-number{display:none}
+  .home-note{align-items:flex-start}
+  .choices,.role-dock,.presets,.pomodoro-settings{grid-template-columns:1fr}
+  .drawing-layout{grid-template-columns:1fr}
+  .toolbox{grid-template-columns:1fr 1fr}
+  .toolbox .preview-card{grid-column:1/-1}
+  .chat-page-panel{min-height:calc(100vh - 165px)}
+  .chat-row{grid-template-columns:minmax(0,1fr) auto}
+  .item{grid-template-columns:1fr}
+  .actions{justify-content:flex-end;flex-wrap:wrap}
+  .secret-intro{flex-direction:column;align-items:flex-start}
+  .secret-picker{grid-template-columns:1fr}
+  .secret-tool-head{grid-template-columns:42px minmax(0,1fr)}
+  .secret-actions{display:grid;grid-template-columns:1fr}
+  .secret-actions>*{min-width:0}
+  .output-wrap{grid-template-columns:1fr;justify-items:start}
+  .output-canvas{width:96px;height:96px}
+  .confirm-actions{grid-template-columns:1fr}
+}
+
+@media(max-width:520px){
+  .box-stamp strong{font-size:clamp(1.55rem,9vw,2.5rem)}
+  .pull-zone{width:min(92vw,420px);height:62px}
+  .pull-copy{width:min(92vw,420px);bottom:max(26px, calc(14px + env(safe-area-inset-bottom)))}
+  .brand-mark{width:40px;height:40px}
+  .brand h1{font-size:1.08rem}
+  .section-head{align-items:flex-start}
+  .section-head h2{font-size:1.15rem}
+  .back{width:40px;height:40px}
+  .toolbox{grid-template-columns:1fr}
+  .tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .position-picker{grid-template-columns:1fr}
+  .costume-info,.preview-card{grid-template-columns:1fr}
+  .preview-card{justify-items:start}
+  .messages{padding:10px}
+  .message{max-width:92%}
+  .secret-panel:after{display:none}
+  .secret-tool-card{padding:12px}
+  .robot-screen-preview{width:min(100%,220px);border-width:6px;border-radius:22px}
+  .crop-stage{width:100%;border-width:6px}
+  .zoom-row{grid-template-columns:1fr;justify-items:stretch}
+  .zoom-row span{text-align:center}
+  .file-pick{min-height:58px;padding:11px}
+}
+@media(max-width:390px){
+  .app{padding-left:10px;padding-right:10px}
+  .status{display:none}
+  .panel{padding-left:12px;padding-right:12px}
+  .home-title{font-size:1.5rem}
+  .menu-card,.menu-card.wide{grid-template-columns:50px minmax(0,1fr);gap:4px 12px;padding:13px 12px}
+  .menu-icon{width:50px;height:50px}
+  .menu-card strong,.menu-card.wide strong{font-size:.98rem}
+  .menu-card small,.menu-card.wide small{font-size:.78rem;line-height:1.34}
+  .field,.primary,.secondary,.danger,.choice,.role-card,.preset{min-height:50px}
+  .tool{min-height:44px}
+  .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .clock-time{font-size:2rem}
+  .pomodoro-time{font-size:2.2rem}
+  .output-canvas{width:88px;height:88px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="locked">
+<noscript>
+  <style>
+    body.locked{overflow:auto!important}
+    .box-intro{display:none!important}
+    .app{opacity:1!important;transform:none!important}
+    .page{display:none!important}
+    .page[data-page="home"]{display:block!important}
+  </style>
+  <div class="noscript-warning">Bu görüntüleyici JavaScript çalıştırmıyor. Ana ekran gösterildi ancak menüler ve ayarlar için dosyayı Safari, Chrome veya JavaScript destekleyen başka bir tarayıcıda açmalısın.</div>
+</noscript>
+<section class="box-intro" id="boxIntro" aria-label="Karton atölyeyi açma animasyonu">
+  <div class="box-half box-top">
+    <div class="box-stamp">
+      <strong>KARTON<br>ATÖLYE</strong>
+      <span>Robot kontrol kutusu</span>
+    </div>
+    <div class="box-symbols" aria-hidden="true">
+      <span style="left:8%;top:15%;--r:-13deg;--s:1.4rem">↑</span>
+      <span style="right:10%;top:20%;--r:7deg;--s:1rem">KIRILABİLİR</span>
+      <span style="left:14%;bottom:17%;--r:3deg;--s:1.2rem">10×10</span>
+      <span style="right:17%;bottom:12%;--r:-8deg;--s:1.5rem">TX / RX</span>
+    </div>
+  </div>
+
+  <div class="box-half box-bottom">
+    <div class="box-symbols" aria-hidden="true">
+      <span style="left:11%;top:20%;--r:6deg;--s:1rem">AI READY</span>
+      <span style="right:8%;top:17%;--r:-10deg;--s:1.1rem">5× Q/A</span>
+      <span style="left:18%;bottom:18%;--r:-4deg;--s:1rem">AYARLARI KARIŞTIRMA</span>
+      <span style="right:18%;bottom:13%;--r:11deg;--s:1.4rem">3× COSTUME</span>
+    </div>
+  </div>
+
+  <div class="pull-zone" id="pullZone" role="slider" aria-label="Kutunun bandını çek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+    <div class="tape-strip"></div>
+    <div class="tape-handle">ÇEK →</div>
+  </div>
+
+  <div class="pull-copy">
+    <strong>Bandı sağa doğru tamamen çek</strong>
+    <span>Ayar atölyesi kutunun içinde.</span>
+    <button class="intro-skip" id="introSkip" type="button">Açılışı atla</button>
+    <div class="pull-meter"><div class="pull-meter-fill"></div></div>
+  </div>
+</section>
+
+<main class="app" id="app">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8 8-4 8 4-8 4-8-4Z"/><path d="M4 8v9l8 4 8-4V8M12 12v9"/></svg></div>
+    <div><h1 id="secretTrigger" tabindex="0" role="button" aria-label="Karton Atölye gizli servis tetikleyicisi">Karton Atölye</h1><p id="subtitle">Robot kontrol kutusu</p></div>
+  </div>
+  <div class="status" id="status">Pico · RX</div>
+</header>
+
+<section class="page active" data-page="home">
+  <article class="panel home-panel">
+    <h2 class="home-title">Neyi ayarlayalım?</h2>
+    <p class="home-sub">Bir bölüme gir. Ekranda yalnızca o iş için gerekenler kalacak.</p>
+    <div class="menu">
+      <button class="menu-card" data-open="general" style="--accent:#8a9a67" type="button">
+        <span class="menu-number">01</span>
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16V8l5-3 5 3v8"/><path d="M9 16v-4h6v4M8 9h.01M16 9h.01"/></svg></span>
+        <strong>Temel ayarlar</strong><small>Ad, renk ve iletişim rolü</small>
+      </button>
+      <button class="menu-card" data-open="qa" style="--accent:#7c9a6f" type="button">
+        <span class="menu-number" id="homeQaCount">0/5</span>
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H9l-4 4V5Z"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.33c-.9.36-.9.9-.9 1.17M12 15h.01"/></svg></span>
+        <strong>Hazır cevaplar</strong><small>En fazla 5 soru-cevap çifti</small>
+      </button>
+      <button class="menu-card" data-open="costume" style="--accent:var(--orange)" type="button">
+        <span class="menu-number" id="homeCostumeCount">0/3</span>
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9.7 4v16M14.3 4v16M5 9.3h14M5 14.7h14"/><path d="m8 17 8-8"/></svg></span>
+        <strong>Kostüm çiz</strong><small>10×10 piksel çizim masası</small>
+      </button>
+      <button class="menu-card" data-open="personality" style="--accent:var(--purple)" type="button">
+        <span class="menu-number">08</span>
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M8.5 14.5c1.7 2 5.3 2 7 0"/><path d="M12 4V2M4 12H2M22 12h-2"/></svg></span>
+        <strong>Kişilik</strong><small>Davranış tonunu seç</small>
+      </button>
+      <button class="menu-card wide" data-open="connect" style="--accent:#8f6f56" type="button">
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5a11 11 0 0 1 14 0M8 13a6.5 6.5 0 0 1 8 0M10.5 16.5a2.5 2.5 0 0 1 3 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg></span>
+        <span class="menu-copy"><strong>Wi-Fi ve sohbet</strong><small>Bağlantıyı kur, sonra robotla konuş</small></span>
+        <span class="menu-number" id="homeConnection">KAPALI</span>
+      </button>
+    </div>
+    <div class="home-note">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      Bu sürüm ayarları bu tarayıcıda saklar; destekleyen Pico yazılımında değişiklikleri cihaza da gönderir.
+    </div>
+  </article>
+</section>
+
+<section class="page" data-page="general">
+  <div class="section-head"><button class="back" type="button" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><h2>Temel ayarlar</h2><p>Robotun kimliği ve iletişim rolü</p></div></div>
+  <article class="panel">
+    <div class="panel-head"><div><span class="panel-kicker">Kimlik kartı</span><h2>Temel bilgileri belirle</h2><p class="panel-desc">Kısa bir ad, robotun temel rengi ve TX/RX rolü yeterli.</p></div><span class="counter">01</span></div>
+    <div class="form">
+      <label class="group"><span class="label">Robotun adı</span><input class="field" id="robotName" maxlength="18" value="Pico" placeholder="Örnek: Pico" autocapitalize="words"><span class="helper">Varsayılan ad Pico. İstersen sonra değiştirebilirsin.</span></label>
+      <div class="group"><span class="label">Robotun temel rengi</span><div class="colors" id="robotColors">
+        <button class="color selected" style="--c:#b8ddff" data-color="#b8ddff" aria-label="Açık mavi" type="button"></button>
+        <button class="color" style="--c:#f7d8df" data-color="#f7d8df" aria-label="Pembe" type="button"></button>
+        <button class="color" style="--c:#d7edc8" data-color="#d7edc8" aria-label="Yeşil" type="button"></button>
+        <button class="color" style="--c:#ead9ff" data-color="#ead9ff" aria-label="Mor" type="button"></button>
+        <button class="color" style="--c:#f6e3b8" data-color="#f6e3b8" aria-label="Krem" type="button"></button>
+        <input class="color-input" id="robotCustom" type="color" value="#b8ddff" aria-label="Özel renk">
+      </div></div>
+      <div class="group"><span class="label">İletişim modu</span>
+        <div class="role-dock">
+          <button class="role-card" data-role="TX" type="button">
+            <span class="role-chip">TX</span>
+            <strong>Gönderen uç</strong>
+            <p>Bu robot mesajı başlatır ve veriyi dışarı yollar.</p>
+            <span class="role-flow" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+          <button class="role-card selected" data-role="RX" type="button">
+            <span class="role-chip">RX</span>
+            <strong>Dinleyen uç</strong>
+            <p>Bu robot gelen veriyi bekler ve cevapları alır.</p>
+            <span class="role-flow receive" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+      </div>
+      <button class="primary" id="saveGeneral" type="button">Ayarları uygula</button>
+    </div>
+    <div class="summary-strip"><span class="summary-chip" id="summaryName">Ad: Pico</span><span class="summary-chip" id="summaryRole">Rol: RX</span><span class="summary-chip" id="summaryColor">Temel renk: #B8DDFF</span></div>
+  </article>
+</section>
+
+<section class="page" data-page="qa">
+  <div class="section-head"><button class="back" type="button" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><h2>Hazır cevaplar</h2><p>En fazla beş soru-cevap çifti</p></div></div>
+  <article class="panel">
+    <div class="panel-head"><div><span class="panel-kicker">Cevap fişleri</span><h2>Bir soru ve cevap ekle</h2><p class="panel-desc">Robot bu soruyu algıladığında yazdığın cevabı kullanacak.</p></div><span class="counter" id="qaCount">0 / 5</span></div>
+    <div class="form">
+      <label class="group"><span class="label">Soru</span><input class="field" id="question" maxlength="90" placeholder="En sevdiğin yemek ne?"></label>
+      <label class="group"><span class="label">Robotun cevabı</span><textarea class="field" id="answer" maxlength="180" placeholder="Kurabiye. Başka cevap kabul etmiyorum."></textarea></label>
+      <div class="row"><button class="secondary" id="cancelQa" type="button" hidden>İptal</button><button class="primary" id="saveQa" type="button">Cevabı ekle</button></div>
+    </div>
+    <div class="list" id="qaList"></div>
+  </article>
+</section>
+
+<section class="page" data-page="costume">
+  <div class="section-head"><button class="back" type="button" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><h2>Kostüm çiz</h2><p>10×10 piksel çizim masası</p></div></div>
+  <article class="panel">
+    <div class="panel-head"><div><span class="panel-kicker">Piksel terzisi</span><h2>Karton üstünde çiz</h2><p class="panel-desc">Kâğıdı masaya bantladık. Renk seç, çiz ve kostümü adlandır.</p></div><span class="counter" id="costumeCount">0 / 3</span></div>
+
+    <div class="drawing-desk">
+      <div class="drawing-layout">
+        <div class="paper-frame"><div class="grid" id="grid" aria-label="10 çarpı 10 piksel çizim alanı"></div></div>
+        <div class="toolbox">
+          <div class="tool-section">
+            <p class="tool-title">Araçlar</p>
+            <div class="tools">
+              <button class="tool active" id="pen" type="button" aria-label="Kalem"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 4.5-1 10-10-3.5-3.5-10 10L4 20Z"/><path d="m13.5 7 3.5 3.5"/></svg><span class="tool-label">Kalem</span></button>
+              <button class="tool" id="eraser" type="button" aria-label="Silgi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 19-3-3 9-9 5 5-7 7H7Z"/><path d="m10 10 5 5M11 19h9"/></svg><span class="tool-label">Silgi</span></button>
+              <button class="tool" id="fill" type="button" aria-label="Boya kovası"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 11 7-7 7 7-7 7-7-7Z"/><path d="m8 8 8 8M19 16s2 2 2 3a2 2 0 0 1-4 0c0-1 2-3 2-3Z"/></svg><span class="tool-label">Doldur</span></button>
+              <button class="tool" id="undo" type="button" aria-label="Geri al" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4"/><path d="M5 12h8a6 6 0 0 1 6 6"/></svg><span class="tool-label">Geri al</span></button>
+              <button class="tool" id="clear" type="button" aria-label="Temizle"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg><span class="tool-label">Temizle</span></button>
+            </div>
+          </div>
+          <div class="tool-section">
+            <p class="tool-title">Renkler</p>
+            <div class="palette">
+              <button class="swatch selected" style="--c:#2f4057" data-color="#2f4057" type="button" aria-label="Lacivert"></button>
+              <button class="swatch" style="--c:#4d8fdc" data-color="#4d8fdc" type="button" aria-label="Mavi"></button>
+              <button class="swatch" style="--c:#f1c453" data-color="#f1c453" type="button" aria-label="Sarı"></button>
+              <button class="swatch" style="--c:#e56b5d" data-color="#e56b5d" type="button" aria-label="Kırmızı"></button>
+              <button class="swatch" style="--c:#70a66f" data-color="#70a66f" type="button" aria-label="Yeşil"></button>
+              <button class="swatch" style="--c:#8b68b6" data-color="#8b68b6" type="button" aria-label="Mor"></button>
+              <input class="color-input" id="pixelCustom" type="color" value="#2f4057" aria-label="Özel çizim rengi">
+            </div>
+          </div>
+          <div class="preview-card"><div class="preview" id="livePreview"></div><div><strong>Canlı önizleme</strong><span>Kaydedildiğinde küçük ekranda böyle görünür.</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form">
+      <label class="group"><span class="label">Kostümün adı</span><input class="field" id="costumeName" maxlength="20" placeholder="Örnek: Gece Şapkası"></label>
+      <div class="group"><span class="label">Ekrandaki konumu</span><div class="position-picker">
+        <button class="position" data-position="Sol" type="button"><span class="position-rail"><span class="position-dot" style="--x:18%"></span></span>Sol</button>
+        <button class="position selected" data-position="Orta" type="button"><span class="position-rail"><span class="position-dot" style="--x:50%"></span></span>Orta</button>
+        <button class="position" data-position="Sağ" type="button"><span class="position-rail"><span class="position-dot" style="--x:82%"></span></span>Sağ</button>
+      </div></div>
+      <div class="row"><button class="secondary" id="cancelCostume" type="button" hidden>İptal</button><button class="primary" id="saveCostume" type="button">Kostümü ekle</button></div>
+    </div>
+    <div class="list" id="costumeList"></div>
+  </article>
+</section>
+
+<section class="page" data-page="personality">
+  <div class="section-head"><button class="back" type="button" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><h2>Kişilik</h2><p>Robotun davranış tonunu seç</p></div></div>
+  <article class="panel">
+    <div class="panel-head"><div><span class="panel-kicker">Karakter kartları</span><h2>Nasıl tepki versin?</h2><p class="panel-desc">Kartlardan birini seç. Şimdilik tek temel kişilik aktif olur.</p></div><span class="counter">08</span></div>
+    <div class="presets">
+      <button class="preset selected" data-preset="Meraklı" type="button"><span class="preset-icon" style="--pi:#4d8fdc"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M8 9h.01M12 9h.01M8.5 12.5c1 .8 2 .8 3 0"/></svg></span><strong>Meraklı</strong><span>Soru sorar, ayrıntıları inceler.</span></button>
+      <button class="preset" data-preset="Sakin" type="button"><span class="preset-icon" style="--pi:#4f9872"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M7 8h10M9 16h6"/></svg></span><strong>Sakin</strong><span>Daha yavaş ve dengeli cevap verir.</span></button>
+      <button class="preset" data-preset="Enerjik" type="button"><span class="preset-icon" style="--pi:#cf7a3a"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z"/></svg></span><strong>Enerjik</strong><span>Hızlı, kısa ve canlı tepkiler verir.</span></button>
+      <button class="preset" data-preset="Muzip" type="button"><span class="preset-icon" style="--pi:#7657a8"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 10h.01M15.5 9h.01M8 14c2 2 6 2 8 0"/></svg></span><strong>Muzip</strong><span>Küçük şakalar ve beklenmedik cevaplar kullanır.</span></button>
+      <button class="preset" data-preset="Düşünceli" type="button"><span class="preset-icon" style="--pi:#5a86c8"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14Z"/><path d="M9.5 21h5"/></svg></span><strong>Düşünceli</strong><span>Cevap vermeden önce daha çok tartar.</span></button>
+      <button class="preset" data-preset="Neşeli" type="button"><span class="preset-icon" style="--pi:#e08c32"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8 10h.01M16 10h.01M8 14c1.5 1.6 6.5 1.6 8 0"/></svg></span><strong>Neşeli</strong><span>Daha sıcak ve oyuncu bir dil kullanır.</span></button>
+      <button class="preset" data-preset="Lider" type="button"><span class="preset-icon" style="--pi:#a86b35"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 18 2-9 4 4 4-7 2 12Z"/><path d="M4 20h16"/></svg></span><strong>Lider</strong><span>Daha net, yönlendirici ve kendinden emin davranır.</span></button>
+      <button class="preset" data-preset="Koruyucu" type="button"><span class="preset-icon" style="--pi:#4c9a81"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 5 3.4 8.6 7 10 3.6-1.4 7-5 7-10V6l-7-3Z"/><path d="m9.5 12 1.8 1.8L15 10"/></svg></span><strong>Koruyucu</strong><span>Daha dikkatli, destekleyici ve güven veren tepki verir.</span></button>
+    </div>
+    <button class="primary" id="savePersonality" type="button" style="width:100%;margin-top:13px">Kişiliği uygula</button>
+  </article>
+</section>
+
+<section class="page" data-page="connect">
+  <div class="section-head"><button class="back" type="button" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><h2>Wi-Fi ve sohbet</h2><p>Bağlantıyı kur, sonra ayrı sohbet ekranına geç</p></div></div>
+  <article class="panel">
+    <div class="panel-head"><div><span class="panel-kicker">Bağlantı fişi</span><h2>İnternete bağlan</h2><p class="panel-desc">Bu ekran ESP32 üzerinden açıldığında gerçek bağlantı isteği gönderir.</p></div><span class="counter">NET</span></div>
+    <div class="form">
+      <label class="group"><span class="label">Wi-Fi adı</span><input class="field" id="wifiName" autocomplete="off" placeholder="Ağ adı"></label>
+      <label class="group"><span class="label">Şifre</span><input class="field" id="wifiPassword" type="password" autocomplete="current-password" placeholder="Wi-Fi şifresi"></label>
+      <button class="primary" id="connectWifi" type="button">Bağlan</button>
+      <div class="info" id="connection">İnternet bağlantısı henüz kurulmadı.</div>
+      <div class="preview-tip" id="chatPreviewNote">Bağlantı olsa da olmasa da sohbeti ayrı bir ekranda açabilirsin. Bağlı değilse önizleme cevapları gösterilir.</div>
+      <button class="secondary chat-launch" id="openChatPage" type="button">Sohbet ekranını aç</button>
+    </div>
+  </article>
+</section>
+
+<section class="page" data-page="chat">
+  <div class="section-head"><button class="back" type="button" aria-label="Wi-Fi ve sohbet ekranına dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><h2>Sohbet</h2><p>Bağlıysa canlı, değilse önizleme modu</p></div></div>
+  <article class="panel chat-page-panel">
+    <div class="chat-page-head">
+      <span class="chat-badge" id="chatBadge">Önizleme sohbeti</span>
+      <p id="chatStatus">Şimdilik örnek mod açık. Mesaj yazarsan kısa bir bekleme sonrası örnek cevap üretirim.</p>
+    </div>
+    <div class="messages" id="messages">
+      <div class="message bot"><span class="bubble-label">Pico</span><div class="bubble-body">Merhaba. Bağlantı kurulunca buradan gerçek sohbet edebiliriz.</div></div>
+    </div>
+    <div class="chat-composer">
+      <div class="chat-row"><input class="field" id="chatInput" placeholder="Bir mesaj yaz"><button class="primary" id="send" type="button">Gönder</button></div>
+    </div>
+  </article>
+</section>
+
+<section class="page" data-page="secret">
+  <div class="section-head"><button class="back" type="button" aria-label="Ana ekrana dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><div><h2>Gizli servis kapağı</h2><p>Saat, Pomodoro ve ekran resmi</p></div></div>
+  <article class="panel secret-panel">
+    <div class="panel-head"><div><span class="panel-kicker">7 dokunuş kilidi</span><h2>Pico ekran araçları</h2><p class="panel-desc">Buradaki işlemler robot ekranının çalışma biçimini değiştirir.</p></div><span class="counter">SHH</span></div>
+
+    <div class="secret-intro">
+      <span class="secret-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg></span>
+      <div><strong>Bu bölüm ana menüde görünmez.</strong><p>Karton Atölye başlığına art arda yedi kez dokununca açılır.</p></div>
+    </div>
+
+    <div class="mode-status">
+      <span>Robot ekranının mevcut modu</span>
+      <strong id="activeModeLabel">Normal robot</strong>
+      <button class="normal-button" id="normalMode" type="button">Normale dön</button>
+    </div>
+
+    <div class="secret-picker" role="tablist" aria-label="Gizli araç seçimi">
+      <button class="secret-tab active" data-secret-target="clockTool" type="button">İnternet saati</button>
+      <button class="secret-tab" data-secret-target="pomodoroTool" type="button">Pomodoro</button>
+      <button class="secret-tab" data-secret-target="photoTool" type="button">Fotoğraf</button>
+    </div>
+
+    <div class="secret-tools">
+      <section class="secret-tool-card" id="clockTool" data-secret-panel style="--tool-color:#7f9460">
+        <div class="secret-tool-head">
+          <span class="secret-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span>
+          <div><h3>İnternet saati</h3><p>Tarayıcının saat dilimini algılar ve internetten zamanı eşitlemeyi dener.</p></div>
+        </div>
+        <div class="robot-screen-preview">
+          <div class="clock-face"><div class="clock-time" id="clockTime">--:--</div><div class="clock-date" id="clockDate">Saat bekleniyor</div><div class="clock-zone" id="clockZone">Saat dilimi</div></div>
+        </div>
+        <p class="clock-sync" id="clockSync">Henüz eşitlenmedi.</p>
+        <div class="secret-actions"><button class="primary" id="activateClock" type="button">Saate dönüştür</button><button class="secondary" id="syncClock" type="button">Saati yenile</button></div>
+      </section>
+
+      <section class="secret-tool-card" id="pomodoroTool" data-secret-panel hidden style="--tool-color:#b66c50">
+        <div class="secret-tool-head">
+          <span class="secret-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M12 4v3"/><circle cx="12" cy="14" r="7"/><path d="M12 11v3l2 1"/></svg></span>
+          <div><h3>Pomodoro saati</h3><p>Odaklanma ve mola sürelerini ayarla, Pico’yu çalışma sayacına çevir.</p></div>
+        </div>
+        <div class="robot-screen-preview">
+          <div class="pomodoro-display"><span class="pomodoro-label" id="pomodoroPhase">Odak</span><div class="pomodoro-time" id="pomodoroTime">25:00</div><div class="pomodoro-round" id="pomodoroRound">1. tur</div></div>
+        </div>
+        <div class="pomodoro-settings">
+          <label class="compact-field"><span>Odak süresi (dk)</span><input id="focusMinutes" type="number" inputmode="numeric" min="1" max="90" value="25"></label>
+          <label class="compact-field"><span>Mola süresi (dk)</span><input id="breakMinutes" type="number" inputmode="numeric" min="1" max="45" value="5"></label>
+        </div>
+        <div class="secret-actions"><button class="primary" id="pomodoroStart" type="button">Başlat</button><button class="secondary" id="pomodoroReset" type="button">Sıfırla</button><button class="secondary" id="activatePomodoro" type="button">Pico’ya uygula</button></div>
+      </section>
+
+      <section class="secret-tool-card" id="photoTool" data-secret-panel hidden style="--tool-color:#8b6b5a">
+        <div class="secret-tool-head">
+          <span class="secret-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 19"/></svg></span>
+          <div><h3>Fotoğraf ekranı</h3><p>Telefondan bir fotoğraf seç, kare alanı parmağınla ayarla ve 240×240 hazırlayıp Pico ekranında göster.</p></div>
+        </div>
+
+        <div class="photo-workshop">
+          <label class="file-pick">
+            <input id="photoInput" type="file" accept="image/*">
+            <span>Fotoğraf seç</span><small>iPhone Fotoğraflar veya Android galeri/kamera seçenekleri açılır.</small>
+          </label>
+
+          <div class="crop-area" id="cropArea">
+            <div class="crop-stage" id="cropStage"><canvas id="cropCanvas" width="720" height="720" aria-label="Kare fotoğraf kırpma alanı"></canvas></div>
+            <p class="crop-hint">Fotoğrafı parmağınla sürükle. Yakınlığı alttaki çubuktan ayarla. Kare içinde kalan bölüm kullanılacak.</p>
+            <label class="zoom-row"><span>Uzak</span><input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1"><span>Yakın</span></label>
+            <button class="primary" id="preparePhoto" type="button">240×240 hazırla</button>
+          </div>
+
+          <div class="output-wrap" id="outputWrap">
+            <canvas class="output-canvas" id="outputCanvas" width="240" height="240"></canvas>
+            <div><strong>240×240 ekran görüntüsü hazır</strong><p>Bu önizleme Pico’nun kare ekranına gönderilecek gerçek PNG boyutudur.</p><div class="send-state" id="photoState">Henüz gönderilmedi.</div></div>
+          </div>
+          <button class="primary" id="sendPhoto" type="button" hidden>Pico ekranında göster</button>
+        </div>
+      </section>
+    </div>
+  </article>
+</section>
+
+</main>
+<div class="confirm-overlay" id="confirmOverlay" hidden>
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText" tabindex="-1">
+    <span class="confirm-kicker">Silme onayı</span>
+    <h3 id="confirmTitle">Emin misin?</h3>
+    <p id="confirmText">Bu işlem geri alınamaz.</p>
+    <div class="confirm-actions">
+      <button class="secondary" id="confirmCancel" type="button">Vazgeç</button>
+      <button class="danger" id="confirmAccept" type="button">Evet</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const STORAGE_KEY='kartonAtolyeStateV9';
+const defaultState={name:"Pico",color:"#b8ddff",role:"RX",personality:"Meraklı",qa:[],costumes:[],connected:false};
+const state={...defaultState};
+function loadLocalState(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+    if(!saved||typeof saved!=='object')return;
+    if(typeof saved.name==='string'&&saved.name.trim())state.name=saved.name.slice(0,18);
+    if(/^#[0-9a-f]{6}$/i.test(saved.color||''))state.color=saved.color;
+    if(saved.role==='TX'||saved.role==='RX')state.role=saved.role;
+    if(typeof saved.personality==='string')state.personality=saved.personality;
+    if(Array.isArray(saved.qa))state.qa=saved.qa.slice(0,5).filter(x=>x&&typeof x.question==='string'&&typeof x.answer==='string').map(x=>({question:x.question.slice(0,90),answer:x.answer.slice(0,180)}));
+    if(Array.isArray(saved.costumes))state.costumes=saved.costumes.slice(0,3).filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.pixels)&&x.pixels.length===100).map(x=>({name:x.name.slice(0,20),position:['Sol','Orta','Sağ'].includes(x.position)?x.position:'Orta',pixels:x.pixels.map(v=>typeof v==='string'?v:'')}));
+  }catch(_){ }
+}
+function persistedState(){return {name:state.name,color:state.color,role:state.role,personality:state.personality,qa:state.qa,costumes:state.costumes}}
+function persistState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(persistedState()))}catch(_){ }}
+loadLocalState();
+const $=id=>document.getElementById(id);
+const pages=[...document.querySelectorAll('.page')];
+const toast=$('toast');let toastTimer;
+function note(text){toast.textContent=text;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200)}
+async function fetchWithTimeout(url,options={},timeout=8000){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),timeout);
+  try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timer)}
+}
+async function syncRobotConfig(section='all'){
+  if(location.protocol==='file:')return {sent:false,preview:true};
+  const payload={section,config:persistedState()};
+  try{
+    let response=await fetchWithTimeout('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},6500);
+    if(response.ok)return {sent:true};
+    if(response.status===404&&section!=='all'){
+      response=await fetchWithTimeout(`/api/config/${encodeURIComponent(section)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload.config[section]??payload.config)},6500);
+      if(response.ok)return {sent:true};
+    }
+    return {sent:false,error:`HTTP ${response.status}`};
+  }catch(error){return {sent:false,error:error.name==='AbortError'?'zaman aşımı':error.message}}
+}
+let currentPage='home';
+function openPage(name,{push=true,scroll=true}={}){
+  if(!pages.some(page=>page.dataset.page===name))name='home';
+  currentPage=name;
+  pages.forEach(page=>page.classList.toggle('active',page.dataset.page===name));
+  $('subtitle').textContent=name==='home'?'Robot kontrol kutusu':'Ana ekrana dönmek için oka bas';
+  if(push&&history.state?.page!==name){const url=name==='home'?`${location.pathname}${location.search}`:`#${encodeURIComponent(name)}`;history.pushState({page:name},'',url)}
+  if(scroll)window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='chat'){setTimeout(()=>{const box=$('messages');if(box)box.scrollTop=box.scrollHeight;const input=$('chatInput');if(input)input.focus()},80)}
+}
+function returnHome(){if(history.state?.page&&history.state.page!=='home')history.back();else openPage('home')}
+document.querySelectorAll('[data-open]').forEach(button=>button.addEventListener('click',()=>openPage(button.dataset.open)));
+document.querySelectorAll('.back').forEach(button=>button.addEventListener('click',returnHome));
+window.addEventListener('popstate',event=>openPage(event.state?.page||'home',{push:false}));
+const boxIntro=$('boxIntro');
+const pullZone=$('pullZone');
+let pullProgress=0,pulling=false,pullStartX=0,pullStartValue=0;
+function clamp(value,min,max){return Math.min(max,Math.max(min,value))}
+function setPullProgress(value){pullProgress=clamp(value,0,100);boxIntro.style.setProperty('--pull',pullProgress.toFixed(2));pullZone.setAttribute('aria-valuenow',String(Math.round(pullProgress)))}
+function finishOpening(){if(boxIntro.classList.contains('opening'))return;setPullProgress(100);boxIntro.classList.add('opening');$('app').classList.add('visible');document.body.classList.remove('locked');setTimeout(()=>boxIntro.classList.add('finished'),860)}
+pullZone.addEventListener('pointerdown',event=>{pulling=true;pullStartX=event.clientX;pullStartValue=pullProgress;pullZone.classList.add('dragging');pullZone.setPointerCapture(event.pointerId)});
+pullZone.addEventListener('pointermove',event=>{if(!pulling)return;const width=Math.max(1,pullZone.getBoundingClientRect().width-72);const delta=((event.clientX-pullStartX)/width)*100;setPullProgress(pullStartValue+delta);if(pullProgress>=92)finishOpening()});
+function endPull(event){if(!pulling)return;pulling=false;pullZone.classList.remove('dragging');try{pullZone.releasePointerCapture(event.pointerId)}catch(_){ }if(pullProgress>=82){finishOpening()}else{const start=pullProgress;const startTime=performance.now();function returnTape(now){const t=clamp((now-startTime)/250,0,1);setPullProgress(start*(1-t));if(t<1)requestAnimationFrame(returnTape)}requestAnimationFrame(returnTape)}}
+pullZone.addEventListener('pointerup',endPull);pullZone.addEventListener('pointercancel',endPull);pullZone.addEventListener('keydown',event=>{if(event.key==='ArrowRight')setPullProgress(pullProgress+12);if(event.key==='ArrowLeft')setPullProgress(pullProgress-12);if(event.key==='Enter'||event.key===' ')finishOpening();if(pullProgress>=92)finishOpening()});
+$('introSkip').addEventListener('click',finishOpening);
+const confirmOverlay=$('confirmOverlay'),confirmTitle=$('confirmTitle'),confirmText=$('confirmText');let confirmResolver=null,confirmLastFocus=null;
+function askConfirm({title='Emin misin?',text='Bu işlem geri alınamaz.',accept='Evet'}){
+  if(confirmResolver)closeConfirm(false);
+  confirmLastFocus=document.activeElement;
+  confirmTitle.textContent=title;confirmText.textContent=text;$('confirmAccept').textContent=accept;confirmOverlay.hidden=false;document.body.classList.add('modal-open');
+  setTimeout(()=>$('confirmCancel').focus(),0);
+  return new Promise(resolve=>{confirmResolver=resolve});
+}
+function closeConfirm(result){
+  confirmOverlay.hidden=true;document.body.classList.remove('modal-open');
+  const resolver=confirmResolver;confirmResolver=null;
+  if(confirmLastFocus&&typeof confirmLastFocus.focus==='function')confirmLastFocus.focus();confirmLastFocus=null;
+  if(resolver)resolver(result);
+}
+$('confirmCancel').addEventListener('click',()=>closeConfirm(false));
+$('confirmAccept').addEventListener('click',()=>closeConfirm(true));
+confirmOverlay.addEventListener('click',event=>{if(event.target===confirmOverlay)closeConfirm(false)});
+confirmOverlay.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();closeConfirm(false);return}
+  if(event.key!=='Tab')return;
+  const focusable=[...confirmOverlay.querySelectorAll('button:not([disabled])')];if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+});
+function updateOverview(){
+  $('status').textContent=`${state.name} · ${state.role}`;
+  $('summaryName').textContent=`Ad: ${state.name}`;
+  $('summaryRole').textContent=`Rol: ${state.role}`;
+  $('summaryColor').textContent=`Temel renk: ${state.color.toUpperCase()}`;
+  $('homeQaCount').textContent=`${state.qa.length}/5`;
+  $('homeCostumeCount').textContent=`${state.costumes.length}/3`;
+  $('homeConnection').textContent=state.connected?'AÇIK':'KAPALI';
+}
+
+// General
+$('robotColors').querySelectorAll('.color').forEach(button=>button.addEventListener('click',()=>{
+  $('robotColors').querySelectorAll('.color').forEach(x=>x.classList.remove('selected'));
+  button.classList.add('selected');state.color=button.dataset.color;$('robotCustom').value=state.color;updateOverview();
+}));
+$('robotCustom').addEventListener('input',event=>{$('robotColors').querySelectorAll('.color').forEach(x=>x.classList.remove('selected'));state.color=event.target.value;updateOverview()});
+document.querySelectorAll('[data-role]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-role]').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');state.role=button.dataset.role;updateOverview()}));
+$('saveGeneral').addEventListener('click',async()=>{state.name=$('robotName').value.trim()||'Pico';$('robotName').value=state.name;updateOverview();persistState();const result=await syncRobotConfig('general');note(result.sent?'Temel ayarlar Pico’ya ve tarayıcıya kaydedildi.':'Temel ayarlar bu tarayıcıya kaydedildi.')});
+
+// Q&A
+let qaEdit=-1;
+function resetQa(){qaEdit=-1;$('question').value='';$('answer').value='';$('saveQa').textContent='Cevabı ekle';$('cancelQa').hidden=true}
+function renderQa(){
+  $('qaCount').textContent=`${state.qa.length} / 5`;updateOverview();$('qaList').innerHTML='';
+  if(!state.qa.length){$('qaList').innerHTML='<div class="empty">Henüz hazır cevap eklenmedi.</div>';return}
+  state.qa.forEach((entry,index)=>{
+    const row=document.createElement('div');row.className='item';
+    const text=document.createElement('div');const title=document.createElement('strong');title.textContent=entry.question;const body=document.createElement('p');body.textContent=entry.answer;text.append(title,body);
+    const actions=document.createElement('div');actions.className='actions';
+    const edit=document.createElement('button');edit.className='tiny';edit.textContent='Düzenle';edit.addEventListener('click',()=>{qaEdit=index;$('question').value=entry.question;$('answer').value=entry.answer;$('saveQa').textContent='Değişikliği kaydet';$('cancelQa').hidden=false;$('question').focus()});
+    const del=document.createElement('button');del.className='tiny delete';del.textContent='Sil';del.addEventListener('click',async()=>{const ok=await askConfirm({title:'Hazır cevap silinsin mi?',text:'Bu soru-cevap çifti listeden kaldırılacak.',accept:'Evet, sil'});if(!ok)return;state.qa.splice(index,1);resetQa();renderQa();persistState();syncRobotConfig('qa');note('Hazır cevap silindi.')});
+    actions.append(edit,del);row.append(text,actions);$('qaList').append(row);
+  });
+}
+$('saveQa').addEventListener('click',()=>{
+  const question=$('question').value.trim(),answer=$('answer').value.trim();
+  if(!question||!answer)return note('Soru ve cevap boş bırakılamaz.');
+  if(qaEdit<0&&state.qa.length>=5)return note('En fazla 5 hazır cevap eklenebilir.');
+  const entry={question,answer};qaEdit>=0?state.qa[qaEdit]=entry:state.qa.push(entry);resetQa();renderQa();persistState();syncRobotConfig('qa');note('Hazır cevap kaydedildi.');
+});
+$('cancelQa').addEventListener('click',resetQa);
+
+// Pixel editor
+const grid=$('grid'),preview=$('livePreview');
+const cells=[],previewCells=[];let pixels=Array(100).fill(''),drawing=false,tool='pen',paint='#2f4057',position='Orta',costumeEdit=-1,strokeSnapshot=null;const pixelHistory=[];
+for(let i=0;i<100;i++){
+  const cell=document.createElement('div');cell.className='pixel';cell.dataset.index=i;grid.append(cell);cells.push(cell);
+  const p=document.createElement('div');preview.append(p);previewCells.push(p);
+}
+function syncPixels(){cells.forEach((cell,i)=>cell.style.background=pixels[i]||'transparent');previewCells.forEach((cell,i)=>cell.style.background=pixels[i]||'transparent')}
+function pushHistory(snapshot){if(!snapshot||snapshot.every((v,i)=>v===pixels[i]))return;pixelHistory.push(snapshot);if(pixelHistory.length>30)pixelHistory.shift();$('undo').disabled=!pixelHistory.length}
+function setPixels(next,record=true){if(!Array.isArray(next)||next.length!==100)return;const previous=[...pixels];pixels=[...next];if(record)pushHistory(previous);syncPixels()}
+function floodFill(index,newColor){
+  const target=pixels[index];if(target===newColor)return;
+  const next=[...pixels],queue=[index],seen=new Set([index]);
+  while(queue.length){const current=queue.shift();if(next[current]!==target)continue;next[current]=newColor;const x=current%10,y=Math.floor(current/10);[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].forEach(([nx,ny])=>{if(nx>=0&&nx<10&&ny>=0&&ny<10){const ni=ny*10+nx;if(!seen.has(ni)&&next[ni]===target){seen.add(ni);queue.push(ni)}}})}
+  setPixels(next,true);
+}
+function applyPixel(index){
+  if(index<0||index>99)return;
+  if(tool==='fill'){floodFill(index,paint);return}
+  const value=tool==='eraser'?'':paint;if(pixels[index]===value)return;pixels[index]=value;cells[index].style.background=value||'transparent';previewCells[index].style.background=value||'transparent';
+}
+function indexAtPointer(event){const element=document.elementFromPoint(event.clientX,event.clientY);const pixel=element&&element.closest('.pixel');return pixel&&grid.contains(pixel)?Number(pixel.dataset.index):-1}
+let lastPixelIndex=-1;
+function drawPixelLine(from,to){
+  if(from<0){applyPixel(to);return}
+  let x0=from%10,y0=Math.floor(from/10),x1=to%10,y1=Math.floor(to/10);
+  const dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1;let err=dx+dy;
+  while(true){applyPixel(y0*10+x0);if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx}if(e2<=dx){err+=dx;y0+=sy}}
+}
+grid.addEventListener('pointerdown',event=>{event.preventDefault();drawing=true;strokeSnapshot=[...pixels];grid.setPointerCapture?.(event.pointerId);lastPixelIndex=indexAtPointer(event);applyPixel(lastPixelIndex);if(tool==='fill'){drawing=false;strokeSnapshot=null;lastPixelIndex=-1}});
+grid.addEventListener('pointermove',event=>{if(!drawing)return;event.preventDefault();const next=indexAtPointer(event);if(next<0||next===lastPixelIndex)return;drawPixelLine(lastPixelIndex,next);lastPixelIndex=next});
+function endStroke(){if(!drawing)return;drawing=false;pushHistory(strokeSnapshot);strokeSnapshot=null;lastPixelIndex=-1}
+grid.addEventListener('pointerup',endStroke);grid.addEventListener('pointercancel',endStroke);window.addEventListener('pointerup',endStroke);
+function setTool(next){tool=next;['pen','eraser','fill'].forEach(id=>$(id).classList.toggle('active',id===next))}
+$('pen').addEventListener('click',()=>setTool('pen'));$('eraser').addEventListener('click',()=>setTool('eraser'));$('fill').addEventListener('click',()=>setTool('fill'));
+$('undo').addEventListener('click',()=>{if(!pixelHistory.length)return;pixels=pixelHistory.pop();syncPixels();$('undo').disabled=!pixelHistory.length});
+$('clear').addEventListener('click',async()=>{if(!pixels.some(Boolean))return;const ok=await askConfirm({title:'Çizim temizlensin mi?',text:'Şu anki 10×10 çizim alanı boşaltılacak.',accept:'Evet, temizle'});if(!ok)return;setPixels(Array(100).fill(''),true)});
+document.querySelectorAll('.swatch').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');paint=button.dataset.color;$('pixelCustom').value=paint;setTool('pen')}));
+$('pixelCustom').addEventListener('input',event=>{document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('selected'));paint=event.target.value;setTool('pen')});
+document.querySelectorAll('[data-position]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-position]').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');position=button.dataset.position}));
+function resetCostume(){costumeEdit=-1;$('costumeName').value='';pixels=Array(100).fill('');pixelHistory.length=0;$('undo').disabled=true;syncPixels();position='Orta';document.querySelectorAll('[data-position]').forEach(x=>x.classList.toggle('selected',x.dataset.position==='Orta'));$('saveCostume').textContent='Kostümü ekle';$('cancelCostume').hidden=true}
+function makePreview(data){const box=document.createElement('div');box.className='preview';data.forEach(value=>{const cell=document.createElement('div');cell.style.background=value||'transparent';box.append(cell)});return box}
+function renderCostumes(){
+  $('costumeCount').textContent=`${state.costumes.length} / 3`;updateOverview();$('costumeList').innerHTML='';
+  if(!state.costumes.length){$('costumeList').innerHTML='<div class="empty">Henüz kostüm eklenmedi.</div>';return}
+  state.costumes.forEach((entry,index)=>{
+    const row=document.createElement('div');row.className='item';const left=document.createElement('div');left.className='costume-info';const text=document.createElement('div');const title=document.createElement('strong');title.textContent=entry.name;const body=document.createElement('p');body.textContent=`Konum: ${entry.position}`;text.append(title,body);left.append(makePreview(entry.pixels),text);
+    const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.className='tiny';edit.textContent='Düzenle';edit.addEventListener('click',()=>{costumeEdit=index;$('costumeName').value=entry.name;position=entry.position;pixels=[...entry.pixels];pixelHistory.length=0;$('undo').disabled=true;syncPixels();document.querySelectorAll('[data-position]').forEach(x=>x.classList.toggle('selected',x.dataset.position===position));$('saveCostume').textContent='Değişikliği kaydet';$('cancelCostume').hidden=false;window.scrollTo({top:0,behavior:'smooth'})});
+    const del=document.createElement('button');del.className='tiny delete';del.textContent='Sil';del.addEventListener('click',async()=>{const ok=await askConfirm({title:'Kostüm silinsin mi?',text:'Bu kostüm listeden kaldırılacak.',accept:'Evet, sil'});if(!ok)return;state.costumes.splice(index,1);resetCostume();renderCostumes();persistState();syncRobotConfig('costumes');note('Kostüm silindi.')});actions.append(edit,del);row.append(left,actions);$('costumeList').append(row);
+  });
+}
+$('saveCostume').addEventListener('click',()=>{
+  const name=$('costumeName').value.trim();if(!name)return note('Kostüme bir ad ver.');if(!pixels.some(Boolean))return note('Önce çizim alanına bir şey çiz.');if(costumeEdit<0&&state.costumes.length>=3)return note('En fazla 3 kostüm eklenebilir.');
+  const entry={name,position,pixels:[...pixels]};costumeEdit>=0?state.costumes[costumeEdit]=entry:state.costumes.push(entry);resetCostume();renderCostumes();persistState();syncRobotConfig('costumes');note('Kostüm kaydedildi.');
+});
+$('cancelCostume').addEventListener('click',resetCostume);
+
+// Personality
+document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');state.personality=button.dataset.preset}));
+$('savePersonality').addEventListener('click',async()=>{persistState();const result=await syncRobotConfig('personality');note(result.sent?`${state.personality} kişiliği Pico’ya uygulandı.`:`${state.personality} kişiliği bu tarayıcıya kaydedildi.`)});
+
+// Connection and chat
+async function verifyConnection(){const response=await fetchWithTimeout('/api/wifi/status',{cache:'no-store'},3500);if(!response.ok)throw Error('Durum okunamadı');return Boolean((await response.json()).connected)}
+$('connectWifi').addEventListener('click',async()=>{
+  const ssid=$('wifiName').value.trim(),password=$('wifiPassword').value;if(!ssid)return note('Wi-Fi adını yaz.');
+  const button=$('connectWifi');button.disabled=true;button.textContent='Bağlanıyor...';$('connection').className='info';$('connection').textContent='Bağlantı kontrol ediliyor.';
+  try{
+    const response=await fetch('/api/wifi/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid,password})});if(!response.ok)throw Error('Bağlantı reddedildi');
+    let ok=false;for(let i=0;i<10;i++){await new Promise(resolve=>setTimeout(resolve,900));try{if(await verifyConnection()){ok=true;break}}catch(_){/* ESP32 yeniden bağlanırken kısa süre cevap vermeyebilir. */}}if(!ok)throw Error('İnternet doğrulanamadı');
+    state.connected=true;$('connection').className='info ok';$('connection').textContent='Bağlantı hazır. Canlı sohbet aktif.';$('chatBadge').textContent='Canlı sohbet';$('chatStatus').textContent='Artık mesajlar ESP32 üzerinden gerçek cevap almaya çalışır.';$('chatPreviewNote').textContent='Canlı bağlantı kuruldu. Sohbet ekranını aşağıdaki düğmeden açabilirsin.';
+  }catch(error){state.connected=false;$('chatBadge').textContent='Önizleme sohbeti';$('chatStatus').textContent='Bağlantı kurulamadı. Sohbet alanını açarsan örnek cevaplarla tasarımı görmeye devam edebilirsin.';$('chatPreviewNote').textContent=location.protocol==='file:'?'Bu dosya şu anda tasarım önizlemesi olarak açık. Gerçek bağlantı ESP32 üzerinden çalışır. Ama sohbet paneli örnek cevap üretmeye devam eder.':`Bağlanamadı: ${error.message}. Sohbet paneli örnek cevap üretmeye devam eder.`;$('connection').className='info bad';$('connection').textContent=location.protocol==='file:'?'Bu dosya şu anda tasarım önizlemesi olarak açık. Gerçek bağlantı ESP32 üzerinden çalışır.':`Bağlanamadı: ${error.message}`}
+  finally{$('wifiPassword').value='';button.disabled=false;button.textContent='Bağlan';updateOverview()}
+});
+function addMessage(text,type,label=type==='user'?'Sen':state.name){
+  const message=document.createElement('div');message.className=`message ${type}`;
+  const badge=document.createElement('span');badge.className='bubble-label';badge.textContent=label;
+  const bubble=document.createElement('div');bubble.className='bubble-body';bubble.textContent=text;
+  message.append(badge,bubble);$('messages').append(message);message.scrollIntoView({behavior:'smooth',block:'end'})
+}
+function showTyping(label=state.name){
+  const message=document.createElement('div');message.className='message typing';message.id='typingIndicator';
+  const badge=document.createElement('span');badge.className='bubble-label';badge.textContent=label;
+  const bubble=document.createElement('div');bubble.className='bubble-body';
+  bubble.innerHTML='<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+  message.append(badge,bubble);$('messages').append(message);message.scrollIntoView({behavior:'smooth',block:'end'});
+}
+function clearTyping(){const indicator=$('typingIndicator');if(indicator)indicator.remove()}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+function previewReply(text){
+  const tone={
+    'Meraklı':'Bunu ilginç buldum. Biraz daha anlatırsan üstüne düşünürüm.',
+    'Sakin':'Tamam, aldım. Yavaş ve net şekilde ilerleyebiliriz.',
+    'Enerjik':'Tamamdır! Hazırım, hemen devam edelim.',
+    'Muzip':'Bunu duydum... ve biraz da eğlenceli buldum.',
+    'Düşünceli':'Mesajını kaydettim. Önce değerlendirip sonra cevap verirdim.',
+    'Neşeli':'Güzel! Bu konuşma hoşuma gitti.',
+    'Lider':'Mesaj alındı. Bir sonraki adımı belirlemeye hazırım.',
+    'Koruyucu':'Tamam, yanındayım. Dikkatli şekilde devam edelim.'
+  };
+  return `[Önizleme] ${tone[state.personality]||tone['Meraklı']} Mesajın: "${text}"`;
+}
+async function sendChat(){
+  const text=$('chatInput').value.trim();if(!text)return;$('chatInput').value='';addMessage(text,'user','Sen');$('send').disabled=true;showTyping(state.name);
+  if(!state.connected){await wait(950);clearTyping();addMessage(previewReply(text),'bot',state.name);$('send').disabled=false;note('Önizleme cevabı gösterildi.');return}
+  try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,robot:{name:state.name,personality:state.personality}})});if(!response.ok)throw Error('Sohbet isteği başarısız');const data=await response.json();await wait(450);clearTyping();addMessage(data.reply||'Cevap alınamadı.','bot',state.name)}
+  catch(error){await wait(450);clearTyping();addMessage(`Hata: ${error.message}`,'bot',state.name)}finally{$('send').disabled=false}
+}
+$('send').addEventListener('click',sendChat);$('chatInput').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();sendChat()}});
+$('openChatPage').addEventListener('click',()=>openPage('chat'));
+
+
+// Hidden service compartment: seven taps on the title.
+const secretTrigger=$('secretTrigger');
+let secretTapCount=0,secretTapTimer=null;
+function registerSecretTap(){
+  secretTapCount++;
+  clearTimeout(secretTapTimer);
+  secretTapTimer=setTimeout(()=>{secretTapCount=0},2600);
+  if(secretTapCount>=7){secretTapCount=0;clearTimeout(secretTapTimer);openPage('secret');note('Gizli servis kapağı açıldı.');}
+}
+secretTrigger.addEventListener('click',registerSecretTap);
+secretTrigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();registerSecretTap()}});
+function setSecretPanel(panelId){
+  document.querySelectorAll('[data-secret-target]').forEach(button=>button.classList.toggle('active',button.dataset.secretTarget===panelId));
+  document.querySelectorAll('[data-secret-panel]').forEach(panel=>{panel.hidden=panel.id!==panelId});
+}
+document.querySelectorAll('[data-secret-target]').forEach(button=>button.addEventListener('click',()=>setSecretPanel(button.dataset.secretTarget)));
+setSecretPanel('clockTool');
+
+// Shared hidden-mode state. API calls are optional; the visual preview still works from a local file.
+let hiddenMode='normal';
+function setHiddenMode(mode,label){hiddenMode=mode;$('activeModeLabel').textContent=label;}
+async function postRobotMode(mode,payload={}){
+  if(location.protocol==='file:')return false;
+  try{
+    const response=await fetchWithTimeout('/api/display/mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,...payload})},6500);
+    return response.ok;
+  }catch(_){return false}
+}
+$('normalMode').addEventListener('click',async()=>{
+  pausePomodoro();
+  const preview=location.protocol==='file:',sent=await postRobotMode('normal');
+  if(sent||preview)setHiddenMode('normal','Normal robot');
+  note(sent?'Pico normal moda döndü.':preview?'Önizlemede normal moda dönüldü.':'Pico’ya ulaşılamadı; mevcut mod korunuyor.');
+});
+
+// Internet clock. WorldTimeAPI is attempted, then the device clock is used as a fallback.
+let internetClockOffset=0,clockTicker=null,clockTimezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Istanbul';
+function formatClock(date){
+  const time=new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:clockTimezone}).format(date);
+  const day=new Intl.DateTimeFormat('tr-TR',{weekday:'long',day:'numeric',month:'long',timeZone:clockTimezone}).format(date);
+  $('clockTime').textContent=time;$('clockDate').textContent=day;$('clockZone').textContent=clockTimezone;
+}
+function startClockTicker(){clearInterval(clockTicker);formatClock(new Date(Date.now()+internetClockOffset));clockTicker=setInterval(()=>formatClock(new Date(Date.now()+internetClockOffset)),1000)}
+async function fetchInternetTime(){
+  $('clockSync').textContent='İnternet saati aranıyor…';
+  const zonePath=clockTimezone.split('/').map(encodeURIComponent).join('/');
+  try{
+    const response=await fetch(`https://worldtimeapi.org/api/timezone/${zonePath}`,{cache:'no-store'});
+    if(!response.ok)throw Error('Saat servisi yanıt vermedi');
+    const data=await response.json();
+    const serverMs=data.datetime?Date.parse(data.datetime):(Number(data.unixtime)*1000);
+    if(!Number.isFinite(serverMs))throw Error('Saat verisi okunamadı');
+    internetClockOffset=serverMs-Date.now();
+    $('clockSync').textContent='İnternet saati ile eşitlendi.';
+    startClockTicker();return true;
+  }catch(error){
+    internetClockOffset=0;startClockTicker();$('clockSync').textContent='İnternet saati alınamadı; telefon saati kullanılıyor.';return false;
+  }
+}
+$('syncClock').addEventListener('click',fetchInternetTime);
+$('activateClock').addEventListener('click',async()=>{
+  const internetSynced=await fetchInternetTime();
+  const correctedNow=Date.now()+internetClockOffset;
+  const payload={timezone:clockTimezone,unixTime:Math.floor(correctedNow/1000),isoTime:new Date(correctedNow).toISOString(),utcOffsetMinutes:-new Date().getTimezoneOffset(),source:internetSynced?'internet':'device'};
+  const preview=location.protocol==='file:',sent=await postRobotMode('clock',payload);
+  if(sent||preview)setHiddenMode('clock','İnternet saati');
+  note(sent?'Pico saat moduna geçti.':preview?'Saat modu önizlemede açıldı.':'Saat modu gönderilemedi; mevcut mod korunuyor.');
+});
+startClockTicker();
+
+// Pomodoro timer.
+let pomodoroRunning=false,pomodoroPhase='focus',pomodoroRound=1,pomodoroRemaining=25*60,pomodoroDeadline=0,pomodoroTicker=null;
+function clampNumber(value,min,max,fallback){value=Number(value);return Number.isFinite(value)?Math.min(max,Math.max(min,value)):fallback}
+function currentPhaseSeconds(){return (pomodoroPhase==='focus'?clampNumber($('focusMinutes').value,1,90,25):clampNumber($('breakMinutes').value,1,45,5))*60}
+function pomodoroPayload(){return {focusMinutes:clampNumber($('focusMinutes').value,1,90,25),breakMinutes:clampNumber($('breakMinutes').value,1,45,5),running:pomodoroRunning,phase:pomodoroPhase,round:pomodoroRound,remainingSeconds:pomodoroRemaining,deadlineUnix:pomodoroRunning?Math.floor(pomodoroDeadline/1000):0}}
+function syncPomodoroState(){if(hiddenMode==='pomodoro'&&location.protocol!=='file:')postRobotMode('pomodoro',pomodoroPayload())}
+function renderPomodoro(){
+  const minutes=Math.floor(pomodoroRemaining/60),seconds=Math.max(0,pomodoroRemaining%60);
+  $('pomodoroTime').textContent=`${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+  $('pomodoroPhase').textContent=pomodoroPhase==='focus'?'Odak':'Mola';$('pomodoroRound').textContent=`${pomodoroRound}. tur`;
+  $('pomodoroStart').textContent=pomodoroRunning?'Duraklat':'Başlat';
+}
+function resetPomodoro(){pausePomodoro();pomodoroPhase='focus';pomodoroRound=1;pomodoroRemaining=clampNumber($('focusMinutes').value,1,90,25)*60;renderPomodoro()}
+function pausePomodoro(){pomodoroRunning=false;clearInterval(pomodoroTicker);pomodoroTicker=null;renderPomodoro()}
+function nextPomodoroPhase(){
+  if(pomodoroPhase==='focus'){pomodoroPhase='break';pomodoroRemaining=clampNumber($('breakMinutes').value,1,45,5)*60;note('Odak tamamlandı. Mola başladı.');}
+  else{pomodoroPhase='focus';pomodoroRound++;pomodoroRemaining=clampNumber($('focusMinutes').value,1,90,25)*60;note('Mola tamamlandı. Yeni odak turu başladı.');}
+  pomodoroDeadline=Date.now()+pomodoroRemaining*1000;renderPomodoro();syncPomodoroState();
+}
+function tickPomodoro(){pomodoroRemaining=Math.max(0,Math.ceil((pomodoroDeadline-Date.now())/1000));if(pomodoroRemaining<=0)nextPomodoroPhase();renderPomodoro()}
+$('pomodoroStart').addEventListener('click',()=>{
+  if(pomodoroRunning){pausePomodoro();syncPomodoroState();return}
+  pomodoroRunning=true;pomodoroDeadline=Date.now()+pomodoroRemaining*1000;clearInterval(pomodoroTicker);pomodoroTicker=setInterval(tickPomodoro,250);renderPomodoro();syncPomodoroState();
+});
+$('pomodoroReset').addEventListener('click',()=>{resetPomodoro();syncPomodoroState()});
+$('focusMinutes').addEventListener('change',()=>{if(!pomodoroRunning&&pomodoroPhase==='focus')resetPomodoro()});
+$('breakMinutes').addEventListener('change',()=>{if(!pomodoroRunning&&pomodoroPhase==='break'){pomodoroRemaining=clampNumber($('breakMinutes').value,1,45,5)*60;renderPomodoro()}});
+$('activatePomodoro').addEventListener('click',async()=>{
+  const preview=location.protocol==='file:',sent=await postRobotMode('pomodoro',pomodoroPayload());
+  if(sent||preview)setHiddenMode('pomodoro','Pomodoro');
+  note(sent?'Pomodoro Pico’ya uygulandı.':preview?'Pomodoro modu önizlemede seçildi.':'Pomodoro gönderilemedi; mevcut mod korunuyor.');
+});
+renderPomodoro();
+
+// Mobile-friendly square photo cropper.
+const photoInput=$('photoInput'),cropArea=$('cropArea'),cropCanvas=$('cropCanvas'),cropContext=cropCanvas.getContext('2d',{alpha:false}),cropStage=$('cropStage'),cropZoom=$('cropZoom'),outputCanvas=$('outputCanvas'),outputContext=outputCanvas.getContext('2d',{alpha:false});
+const cropImage=new Image();
+let cropReady=false,cropBaseScale=1,cropScale=1,cropOffsetX=0,cropOffsetY=0,cropDragStart=null,cropObjectUrl=null;
+function clampCropOffsets(){
+  if(!cropReady)return;
+  const halfW=cropImage.naturalWidth*cropScale/2,halfH=cropImage.naturalHeight*cropScale/2,halfCanvas=cropCanvas.width/2;
+  cropOffsetX=Math.min(Math.max(cropOffsetX,halfCanvas-halfW),halfW-halfCanvas);
+  cropOffsetY=Math.min(Math.max(cropOffsetY,halfCanvas-halfH),halfH-halfCanvas);
+}
+function drawCrop(targetContext=cropContext,targetSize=cropCanvas.width,withGuide=true){
+  if(!cropReady)return;
+  const ratio=targetSize/cropCanvas.width,drawW=cropImage.naturalWidth*cropScale*ratio,drawH=cropImage.naturalHeight*cropScale*ratio;
+  targetContext.fillStyle='#2d261f';targetContext.fillRect(0,0,targetSize,targetSize);
+  targetContext.drawImage(cropImage,targetSize/2+cropOffsetX*ratio-drawW/2,targetSize/2+cropOffsetY*ratio-drawH/2,drawW,drawH);
+  if(withGuide){
+    targetContext.save();targetContext.strokeStyle='rgba(255,255,255,.32)';targetContext.lineWidth=2;
+    for(let i=1;i<3;i++){const p=targetSize*i/3;targetContext.beginPath();targetContext.moveTo(p,0);targetContext.lineTo(p,targetSize);targetContext.stroke();targetContext.beginPath();targetContext.moveTo(0,p);targetContext.lineTo(targetSize,p);targetContext.stroke()}
+    targetContext.restore();
+  }
+}
+const MAX_PHOTO_BYTES=25*1024*1024,MAX_PHOTO_DIMENSION=2048;
+function initializeCropSource(url){
+  if(cropObjectUrl)URL.revokeObjectURL(cropObjectUrl);cropObjectUrl=url;
+  cropImage.onload=()=>{
+    cropReady=true;cropBaseScale=Math.max(cropCanvas.width/cropImage.naturalWidth,cropCanvas.height/cropImage.naturalHeight);cropScale=cropBaseScale;cropOffsetX=0;cropOffsetY=0;cropZoom.value='1';cropArea.classList.add('ready');$('outputWrap').classList.remove('ready');$('sendPhoto').hidden=true;$('photoState').textContent='Henüz gönderilmedi.';drawCrop();
+  };
+  cropImage.onerror=()=>{cropReady=false;note('Bu fotoğraf açılamadı. HEIC kullanıyorsan JPG veya PNG olarak dışa aktar.')};
+  cropImage.src=url;
+}
+function loadPhotoFile(file){
+  if(!file)return;
+  if(file.type&&!file.type.startsWith('image/'))return note('Lütfen bir görüntü dosyası seç.');
+  if(file.size>MAX_PHOTO_BYTES)return note('Fotoğraf çok büyük. En fazla 25 MB seç.');
+  cropReady=false;cropArea.classList.remove('ready');$('outputWrap').classList.remove('ready');$('sendPhoto').hidden=true;
+  const sourceUrl=URL.createObjectURL(file),probe=new Image();
+  probe.onload=()=>{
+    const largest=Math.max(probe.naturalWidth,probe.naturalHeight);
+    if(largest<=MAX_PHOTO_DIMENSION){initializeCropSource(sourceUrl);return}
+    const ratio=MAX_PHOTO_DIMENSION/largest,temp=document.createElement('canvas');temp.width=Math.max(1,Math.round(probe.naturalWidth*ratio));temp.height=Math.max(1,Math.round(probe.naturalHeight*ratio));
+    const context=temp.getContext('2d',{alpha:false});context.drawImage(probe,0,0,temp.width,temp.height);
+    temp.toBlob(blob=>{
+      if(!blob){initializeCropSource(sourceUrl);return}
+      URL.revokeObjectURL(sourceUrl);initializeCropSource(URL.createObjectURL(blob));note('Büyük fotoğraf telefonun belleğini korumak için küçültüldü.');
+    },'image/jpeg',.9);
+  };
+  probe.onerror=()=>{URL.revokeObjectURL(sourceUrl);note('Bu fotoğraf tarayıcı tarafından açılamadı.')};
+  probe.src=sourceUrl;
+}
+photoInput.addEventListener('change',event=>loadPhotoFile(event.target.files&&event.target.files[0]));
+cropZoom.addEventListener('input',()=>{if(!cropReady)return;cropScale=cropBaseScale*Number(cropZoom.value);clampCropOffsets();drawCrop()});
+cropStage.addEventListener('pointerdown',event=>{if(!cropReady)return;event.preventDefault();cropDragStart={x:event.clientX,y:event.clientY,offsetX:cropOffsetX,offsetY:cropOffsetY};cropStage.setPointerCapture(event.pointerId)});
+cropStage.addEventListener('pointermove',event=>{if(!cropDragStart||!cropReady)return;event.preventDefault();const rect=cropStage.getBoundingClientRect(),factor=cropCanvas.width/rect.width;cropOffsetX=cropDragStart.offsetX+(event.clientX-cropDragStart.x)*factor;cropOffsetY=cropDragStart.offsetY+(event.clientY-cropDragStart.y)*factor;clampCropOffsets();drawCrop()});
+function endCropDrag(event){cropDragStart=null;try{cropStage.releasePointerCapture(event.pointerId)}catch(_){}}
+cropStage.addEventListener('pointerup',endCropDrag);cropStage.addEventListener('pointercancel',endCropDrag);
+$('preparePhoto').addEventListener('click',()=>{
+  if(!cropReady)return note('Önce bir fotoğraf seç.');
+  drawCrop(outputContext,240,false);$('outputWrap').classList.add('ready');$('sendPhoto').hidden=false;$('photoState').textContent='240×240 görüntü hazır.';note('Fotoğraf 240×240 hazırlandı.');
+});
+function canvasToRgb565(canvas){const image=canvas.getContext('2d',{alpha:false}).getImageData(0,0,canvas.width,canvas.height).data,out=new Uint8Array(canvas.width*canvas.height*2);for(let i=0,j=0;i<image.length;i+=4,j+=2){const value=((image[i]&0xF8)<<8)|((image[i+1]&0xFC)<<3)|(image[i+2]>>3);out[j]=(value>>8)&255;out[j+1]=value&255}return out}
+$('sendPhoto').addEventListener('click',()=>{
+  if(!$('outputWrap').classList.contains('ready'))return;
+  outputCanvas.toBlob(async blob=>{
+    if(!blob)return note('Görüntü hazırlanamadı.');
+    if(location.protocol==='file:'){setHiddenMode('photo','Fotoğraf ekranı');$('photoState').textContent='Önizleme hazır. ESP32 bağlantısında gönderilecek.';note('240×240 ekran önizlemesi hazır.');return}
+    $('sendPhoto').disabled=true;$('photoState').textContent='Pico’ya gönderiliyor…';
+    try{
+      let response;
+      try{
+        const rgb565=canvasToRgb565(outputCanvas);
+        response=await fetchWithTimeout('/api/display/image-rgb565',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Image-Format':'RGB565-BE','X-Image-Width':'240','X-Image-Height':'240'},body:rgb565},12000);
+      }catch(_){response=null}
+      if(!response||!response.ok){response=await fetchWithTimeout('/api/display/image',{method:'POST',headers:{'Content-Type':'image/png','X-Image-Width':'240','X-Image-Height':'240'},body:blob},12000)}
+      if(!response.ok)throw Error(`Gönderim reddedildi (${response.status})`);
+      setHiddenMode('photo','Fotoğraf ekranı');$('photoState').textContent='Pico ekranına gönderildi.';note('Fotoğraf Pico ekranında gösteriliyor.');
+    }catch(error){$('photoState').textContent='Gönderilemedi; 240×240 önizleme korunuyor.';note(`Fotoğraf gönderilemedi: ${error.name==='AbortError'?'zaman aşımı':error.message}`)}
+    finally{$('sendPhoto').disabled=false}
+  },'image/png');
+});
+
+
+function restoreControlsFromState(){
+  $('robotName').value=state.name;$('robotCustom').value=state.color;
+  document.querySelectorAll('#robotColors .color').forEach(x=>x.classList.toggle('selected',x.dataset.color.toLowerCase()===state.color.toLowerCase()));
+  document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('selected',x.dataset.role===state.role));
+  document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('selected',x.dataset.preset===state.personality));
+}
+async function refreshConnectionStatus(){
+  if(location.protocol==='file:')return;
+  try{
+    state.connected=await verifyConnection();
+    if(state.connected){$('connection').className='info ok';$('connection').textContent='Bağlantı hazır. Canlı sohbet aktif.';$('chatBadge').textContent='Canlı sohbet';$('chatStatus').textContent='Mesajlar ESP32 üzerinden gerçek cevap almaya çalışır.';$('chatPreviewNote').textContent='Mevcut Pico bağlantısı bulundu.'}
+  }catch(_){state.connected=false}
+  updateOverview();
+}
+restoreControlsFromState();syncPixels();renderQa();renderCostumes();updateOverview();
+const hashPage=decodeURIComponent(location.hash.slice(1));const initialPage=pages.some(page=>page.dataset.page===hashPage)?hashPage:'home';history.replaceState({page:initialPage},'',location.href);openPage(initialPage,{push:false,scroll:false});refreshConnectionStatus();
+</script>
+</body>
+</html>
