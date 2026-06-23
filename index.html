@@ -235,6 +235,7 @@ svg{display:block}
 .pomodoro-display{text-align:center}.pomodoro-label{display:inline-flex;padding:5px 9px;border-radius:999px;background:#ead7b5;color:#604833;font-size:.65rem;font-weight:950;letter-spacing:.06em;text-transform:uppercase}.pomodoro-time{margin-top:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(2.2rem,14vw,3.6rem);font-weight:950;letter-spacing:-.08em}.pomodoro-round{margin-top:5px;color:#6f5a43;font-size:.67rem}
 .pomodoro-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:11px 0}.compact-field{display:grid;gap:5px}.compact-field span{color:#654a34;font-size:.67rem;font-weight:900}.compact-field input{width:100%;min-height:42px;padding:9px 10px;border:1.5px solid rgba(79,48,22,.19);border-radius:8px;outline:0;background:#fffaf1;font-size:16px}.compact-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(127,148,96,.13)}
 .photo-workshop{display:grid;gap:11px}.file-pick{position:relative;display:grid;place-items:center;min-height:62px;padding:12px;border:1.5px dashed rgba(79,48,22,.28);border-radius:10px;color:#604833;background:rgba(255,247,230,.76);font-size:.74rem;font-weight:900;text-align:center;cursor:pointer}.file-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.file-pick small{display:block;margin-top:4px;color:#765b43;font-size:.63rem;font-weight:700}
+.photo-access{display:grid;gap:7px;padding:11px;border:1px solid rgba(79,48,22,.18);border-radius:10px;background:rgba(255,249,238,.76)}.photo-access .field{min-height:45px}.photo-access-note{margin:0;color:#725840;font-size:.66rem;line-height:1.4}.photo-access-note strong{color:#5d432d}
 .crop-area{display:none;gap:10px}.crop-area.ready{display:grid;animation:pageIn .24s ease both}.crop-stage{position:relative;width:min(100%,390px);aspect-ratio:1;margin:auto;overflow:hidden;border:8px solid #f0e4ce;border-radius:8px;background:#30271f;box-shadow:0 10px 22px rgba(52,31,14,.18);touch-action:none;user-select:none}.crop-stage:before,.crop-stage:after{content:"";position:absolute;z-index:2;pointer-events:none}.crop-stage:before{inset:0;border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 0 0 1px rgba(39,25,16,.2)}.crop-stage:after{inset:0;background:linear-gradient(to right,transparent 33.33%,rgba(255,255,255,.22) 33.33%,rgba(255,255,255,.22) calc(33.33% + 1px),transparent calc(33.33% + 1px),transparent 66.66%,rgba(255,255,255,.22) 66.66%,rgba(255,255,255,.22) calc(66.66% + 1px),transparent calc(66.66% + 1px))}
 .crop-stage canvas{display:block;width:100%;height:100%;touch-action:none}.crop-hint{margin:0;color:#71563f;font-size:.67rem;line-height:1.38;text-align:center}.zoom-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px 10px;border:1px solid rgba(79,48,22,.16);border-radius:9px;background:rgba(255,249,238,.7)}.zoom-row span{font-size:.66rem;font-weight:900}.zoom-row input{width:100%;accent-color:#7f9460}
 .output-wrap{display:none;grid-template-columns:108px minmax(0,1fr);gap:11px;align-items:center;padding:10px;border:1px dashed rgba(79,48,22,.24);border-radius:9px;background:rgba(255,249,238,.72)}.output-wrap.ready{display:grid;animation:messageIn .25s ease both}.output-canvas{width:108px;height:108px;border:5px solid #eee2ce;border-radius:8px;background:#fff;image-rendering:auto}.output-wrap strong{display:block;font-size:.77rem}.output-wrap p{margin:5px 0 0;color:#70563e;font-size:.67rem;line-height:1.37}.send-state{min-height:18px;margin-top:7px;color:#6b513a;font-size:.67rem}
@@ -628,6 +629,14 @@ body.modal-open{overflow:hidden}
         </div>
 
         <div class="photo-workshop">
+          <div class="photo-access">
+            <label class="group">
+              <span class="label">Fotoğraf gönderme kodu</span>
+              <input class="field" id="photoUploadKey" type="password" placeholder="UPLOAD_KEY değerini buraya yapıştır" autocomplete="off" autocapitalize="none" spellcheck="false">
+            </label>
+            <p class="photo-access-note"><strong>Kod dosyanın içine yazılmadı.</strong> Yalnızca bu sayfa açıkken fotoğrafı güvenli sunucuya göndermek için kullanılır.</p>
+          </div>
+
           <label class="file-pick">
             <input id="photoInput" type="file" accept="image/*">
             <span>Fotoğraf seç</span><small>iPhone Fotoğraflar veya Android galeri/kamera seçenekleri açılır.</small>
@@ -642,9 +651,9 @@ body.modal-open{overflow:hidden}
 
           <div class="output-wrap" id="outputWrap">
             <canvas class="output-canvas" id="outputCanvas" width="240" height="240"></canvas>
-            <div><strong>240×240 ekran görüntüsü hazır</strong><p>Bu önizleme Pico’nun kare ekranına gönderilecek gerçek PNG boyutudur.</p><div class="send-state" id="photoState">Henüz gönderilmedi.</div></div>
+            <div><strong>240×240 ekran görüntüsü hazır</strong><p>Bu önizleme robota gönderilecek 115.200 baytlık RGB565 görüntüsüdür.</p><div class="send-state" id="photoState">Henüz gönderilmedi.</div></div>
           </div>
-          <button class="primary" id="sendPhoto" type="button" hidden>Pico ekranında göster</button>
+          <button class="primary" id="sendPhoto" type="button" hidden>Robota gönder</button>
         </div>
       </section>
     </div>
@@ -1073,24 +1082,54 @@ $('preparePhoto').addEventListener('click',()=>{
   drawCrop(outputContext,240,false);$('outputWrap').classList.add('ready');$('sendPhoto').hidden=false;$('photoState').textContent='240×240 görüntü hazır.';note('Fotoğraf 240×240 hazırlandı.');
 });
 function canvasToRgb565(canvas){const image=canvas.getContext('2d',{alpha:false}).getImageData(0,0,canvas.width,canvas.height).data,out=new Uint8Array(canvas.width*canvas.height*2);for(let i=0,j=0;i<image.length;i+=4,j+=2){const value=((image[i]&0xF8)<<8)|((image[i+1]&0xFC)<<3)|(image[i+2]>>3);out[j]=(value>>8)&255;out[j+1]=value&255}return out}
-$('sendPhoto').addEventListener('click',()=>{
-  if(!$('outputWrap').classList.contains('ready'))return;
-  outputCanvas.toBlob(async blob=>{
-    if(!blob)return note('Görüntü hazırlanamadı.');
-    if(location.protocol==='file:'){setHiddenMode('photo','Fotoğraf ekranı');$('photoState').textContent='Önizleme hazır. ESP32 bağlantısında gönderilecek.';note('240×240 ekran önizlemesi hazır.');return}
-    $('sendPhoto').disabled=true;$('photoState').textContent='Pico’ya gönderiliyor…';
-    try{
-      let response;
-      try{
-        const rgb565=canvasToRgb565(outputCanvas);
-        response=await fetchWithTimeout('/api/display/image-rgb565',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Image-Format':'RGB565-BE','X-Image-Width':'240','X-Image-Height':'240'},body:rgb565},12000);
-      }catch(_){response=null}
-      if(!response||!response.ok){response=await fetchWithTimeout('/api/display/image',{method:'POST',headers:{'Content-Type':'image/png','X-Image-Width':'240','X-Image-Height':'240'},body:blob},12000)}
-      if(!response.ok)throw Error(`Gönderim reddedildi (${response.status})`);
-      setHiddenMode('photo','Fotoğraf ekranı');$('photoState').textContent='Pico ekranına gönderildi.';note('Fotoğraf Pico ekranında gösteriliyor.');
-    }catch(error){$('photoState').textContent='Gönderilemedi; 240×240 önizleme korunuyor.';note(`Fotoğraf gönderilemedi: ${error.name==='AbortError'?'zaman aşımı':error.message}`)}
-    finally{$('sendPhoto').disabled=false}
-  },'image/png');
+const PHOTO_RELAY_URL='https://pico-photo-relay.ahmayek210.workers.dev';
+const PHOTO_ALLOWED_ORIGIN='https://ahmayek210.github.io';
+async function readPhotoResponse(response){
+  try{
+    const data=await response.clone().json();
+    return data&&typeof data==='object'?(data.error||data.message||''):'';
+  }catch(_){
+    try{return (await response.text()).trim()}catch(__){return ''}
+  }
+}
+$('sendPhoto').addEventListener('click',async()=>{
+  if(!$('outputWrap').classList.contains('ready'))return note('Önce fotoğrafı 240×240 hazırla.');
+  const uploadKey=$('photoUploadKey').value.trim();
+  if(!uploadKey){$('photoUploadKey').focus();$('photoState').textContent='Gönderme kodu gerekli.';return note('Önce fotoğraf gönderme kodunu gir.')}
+  if(location.origin!==PHOTO_ALLOWED_ORIGIN){
+    $('photoState').textContent='Gönderim için sayfayı GitHub Pages bağlantısından aç.';
+    return note('Bu dosyayı GitHub Pages üzerinden açmalısın.');
+  }
+  const rgb565=canvasToRgb565(outputCanvas);
+  if(rgb565.byteLength!==115200){$('photoState').textContent='Görüntü boyutu geçersiz.';return note('240×240 görüntü hazırlanamadı.')}
+  const button=$('sendPhoto'),oldText=button.textContent;
+  button.disabled=true;button.textContent='Gönderiliyor…';$('photoState').textContent='Güvenli sunucuya gönderiliyor…';
+  try{
+    const response=await fetchWithTimeout(`${PHOTO_RELAY_URL}/upload`,{
+      method:'POST',
+      headers:{
+        'Authorization':`Bearer ${uploadKey}`,
+        'Content-Type':'application/octet-stream'
+      },
+      body:rgb565
+    },20000);
+    const serverMessage=await readPhotoResponse(response);
+    if(!response.ok)throw Error(serverMessage||`Gönderim reddedildi (${response.status})`);
+    setHiddenMode('photo','Fotoğraf ekranı');
+    $('photoState').textContent='Fotoğraf gönderildi. Robot birkaç saniye içinde gösterecek.';
+    note('Fotoğraf başarıyla robota gönderildi.');
+  }catch(error){
+    const detail=error.name==='AbortError'
+      ?'zaman aşımı'
+      :(error.message==='Failed to fetch'
+        ?'sunucuya ulaşılamadı; sayfanın GitHub Pages üzerinden açıldığını kontrol et'
+        :error.message);
+    $('photoState').textContent='Gönderilemedi; 240×240 önizleme korunuyor.';
+    note(`Fotoğraf gönderilemedi: ${detail}`);
+  }finally{
+    button.disabled=false;
+    button.textContent=oldText;
+  }
 });
 
 
